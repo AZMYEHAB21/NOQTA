@@ -12,4 +12,4 @@ export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 // سيبه فاضي ("") لحد ما تحط الرقم: الزرار هيفضل يفتح الإيميل.
 export const CONTACT_WHATSAPP = "201220373091";
 // إيميل بديل يظهر جنب واتساب (وبيتفتح لو رقم واتساب فاضي). غيّره لإيميلك الحقيقي.
-export const CONTACT_EMAIL = "hello@noqta.example";
+export const CONTACT_EMAIL = "azmyehab610@gmail.com";
