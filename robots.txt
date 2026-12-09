@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /pages/admin.html
+Disallow: /pages/profile.html
+
+Sitemap: https://azmyehab21.github.io/NOQTA/sitemap.xml

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2b">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="صفحة حسابك في نقطة: عدّل اسمك ورقمك وتابع بلاغاتك.">
+  <title>حسابي | نقطة NOQTA</title>
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/profile.css">
+  <link rel="manifest" href="../manifest.json">
+</head>
+<body>
+  <a class="skip-link" href="#main">تخطي إلى المحتوى</a>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="brand" href="../index.html" aria-label="نقطة - الرئيسية"><img src="../assets/logo.svg" alt="" width="42" height="42"><span>نقطة<small>NOQTA</small></span></a>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="تغيير المظهر" title="تغيير المظهر">◐</button>
+      <a class="btn btn-ghost profile-back" href="../index.html">← الرجوع للموقع</a>
+    </div>
+  </header>
+
+  <main class="profile-wrap" id="main">
+    <section class="profile-card" id="profileSignedOut" hidden>
+      <h1>سجّل الدخول لعرض حسابك</h1>
+      <p class="profile-muted">صفحة الحساب متاحة للمستخدمين المسجلين فقط.</p>
+      <a class="btn btn-primary" href="../index.html">تسجيل الدخول</a>
+    </section>
+
+    <div id="profileSignedIn" hidden>
+      <section class="profile-card profile-head">
+        <div class="avatar" id="profileAvatar" aria-hidden="true"></div>
+        <div class="profile-id">
+          <h1 id="profileName">—</h1>
+          <p class="profile-muted" id="profileEmail" dir="ltr"></p>
+          <p class="profile-muted">عضو منذ <b id="profileJoined">—</b></p>
+        </div>
+        <button class="btn btn-ghost" id="profileSignOut">تسجيل الخروج</button>
+      </section>
+
+      <section class="profile-card">
+        <h2>بيانات الحساب</h2>
+        <form id="profileForm" novalidate>
+          <label class="field-label" for="profileNameInput">الاسم الظاهر</label>
+          <input class="field" id="profileNameInput" type="text" maxlength="60" autocomplete="name" required>
+          <p class="profile-hint">الاسم بيظهر في حسابك. من 2 إلى 60 حرف.</p>
+          <label class="field-label" for="profilePhoneInput">رقم التليفون (اختياري)</label>
+          <input class="field" id="profilePhoneInput" type="tel" inputmode="tel" dir="ltr" maxlength="20" autocomplete="tel" placeholder="01XXXXXXXXX">
+          <p class="profile-hint" id="profilePhoneHint">رقمك بتشوفه انت بس. مش بيظهر للناس ومش بنتحقق منه.</p>
+          <div class="profile-actions">
+            <button class="btn btn-primary" type="submit" id="profileSave">حفظ البيانات</button>
+            <span class="form-message" id="profileMessage" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+      </section>
+
+      <section class="profile-card">
+        <div class="profile-row"><h2>بلاغاتي</h2><a class="btn btn-secondary" href="../index.html#reports-section">+ بلاغ جديد</a></div>
+        <div id="myReports" class="my-reports" aria-live="polite"><div class="empty-state">جارٍ التحميل…</div></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script type="module" src="../js/profile.js"></script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>نقطة | بلّغ عن مشكلات منطقتك في الدقهلية وتابع حالتها</title>
+  <meta name="description" content="نقطة منصة مجتمعية مستقلة لرصد مشكلات الأحياء في الدقهلية: بلّغ عن مشكلة، شارك موقعها التقريبي على الخريطة، وتابع حالتها من الاستلام إلى الحل.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#0b1422">
+  <meta name="color-scheme" content="dark light">
+  <link rel="canonical" href="https://azmyehab21.github.io/NOQTA/">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="نقطة | NOQTA">
+  <meta property="og:locale" content="ar_EG">
+  <meta property="og:title" content="نقطة | صوتك يغيّر منطقتك">
+  <meta property="og:description" content="بلّغ عن مشكلات الأحياء في الدقهلية وتابع حالتها على الخريطة المجتمعية.">
+  <meta property="og:url" content="https://azmyehab21.github.io/NOQTA/">
+  <meta property="og:image" content="https://azmyehab21.github.io/NOQTA/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="شعار نقطة وعبارة: مشكلتك في منطقتك تستحق إنها تتشاف">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="نقطة | صوتك يغيّر منطقتك">
+  <meta name="twitter:description" content="بلّغ عن مشكلات الأحياء في الدقهلية وتابع حالتها على الخريطة المجتمعية.">
+  <meta name="twitter:image" content="https://azmyehab21.github.io/NOQTA/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://azmyehab21.github.io/NOQTA/#website",
+        "url": "https://azmyehab21.github.io/NOQTA/",
+        "name": "نقطة | NOQTA",
+        "alternateName": "NOQTA",
+        "inLanguage": "ar",
+        "description": "منصة مجتمعية مستقلة لرصد مشكلات الأحياء في الدقهلية ومتابعة حالتها."
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://azmyehab21.github.io/NOQTA/#organization",
+        "name": "نقطة | NOQTA",
+        "url": "https://azmyehab21.github.io/NOQTA/",
+        "logo": "https://azmyehab21.github.io/NOQTA/assets/icon-512.png",
+        "areaServed": { "@type": "AdministrativeArea", "name": "محافظة الدقهلية، مصر" }
+      }
+    ]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">تخطي إلى المحتوى</a>
+  <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="نقطة - الرئيسية"><img src="assets/logo.svg" alt="" width="42" height="42"><span>نقطة<small>NOQTA</small></span></a>
+    <nav class="desktop-nav" aria-label="التنقل الرئيسي">
+      <a href="#home" class="nav-link active">الرئيسية</a><a href="#map-section" class="nav-link">الخريطة</a><a href="#reports-section" class="nav-link">البلاغات</a><a href="#about" class="nav-link">عن نقطة</a><a href="pages/admin.html" class="nav-link hidden" id="adminNavLink">لوحة الإدارة</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn bell-btn hidden" id="bellBtn" type="button" aria-label="التنبيهات" aria-expanded="false" aria-controls="bellPanel"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15L18 15.5ZM10 21a2.2 2.2 0 0 0 4 0"/></svg><span class="bell-count hidden" id="bellCount">0</span></button>
+      <button class="btn btn-ghost hidden" id="installBtn" type="button">ثبّت التطبيق</button>
+      <button class="icon-btn" id="themeToggle" aria-label="تغيير المظهر" title="تغيير المظهر">◐</button>
+      <button class="btn btn-ghost" id="loginBtn">تسجيل الدخول</button>
+      <button class="btn btn-primary" id="reportTopBtn">+ أبلغ عن مشكلة</button>
+      <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="فتح القائمة" aria-expanded="false" aria-controls="mobileNav">☰</button>
+    </div>
+  </header>
+
+  <div class="bell-panel hidden" id="bellPanel" role="region" aria-label="التنبيهات">
+    <div class="bell-head"><b>التنبيهات</b><button class="text-btn" id="bellMarkRead" type="button">تحديد الكل كمقروء</button></div>
+    <ul class="bell-list" id="bellList"><li class="bell-empty">لا توجد تنبيهات جديدة.</li></ul>
+  </div>
+
+  <nav class="mobile-nav hidden" id="mobileNav" aria-label="القائمة">
+    <a href="#home">الرئيسية</a><a href="#map-section">الخريطة</a><a href="#reports-section">البلاغات</a><a href="#about">عن نقطة</a><a href="pages/admin.html" class="hidden" id="adminMobileLink">لوحة الإدارة</a>
+    <button class="btn btn-ghost hidden" id="mobileBellBtn" type="button">التنبيهات <span class="bell-count hidden" id="mobileBellCount">0</span></button>
+    <button class="btn btn-ghost hidden" id="mobileInstallBtn" type="button">ثبّت التطبيق</button>
+    <button class="btn btn-ghost" id="mobileLoginBtn" type="button">تسجيل الدخول</button>
+    <button class="btn btn-primary" id="mobileReportBtn">+ أبلغ عن مشكلة</button>
+  </nav>
+
+  <main id="main">
+    <section class="hero section-wrap" id="home">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span> معاً لمدينة أفضل · الدقهلية</div>
+        <h1>مشكلتك في منطقتك<br><span>تستحق إنها تتشاف.</span></h1>
+        <p class="hero-lead">ارصد مشكلة في شارعك، شارك موقعها، وتابع حالتها. نقطة بتحوّل ملاحظات السكان إلى بيانات واضحة تساعد المجتمع على التحسين.</p>
+        <div class="hero-actions"><button class="btn btn-primary btn-large" id="heroReportBtn">بلّغ عن مشكلة <span>←</span></button><a class="btn btn-secondary btn-large" href="#map-section">استكشف الخريطة</a></div>
+        <div class="trust-note"><span>●</span> بلاغات مجتمعية · متابعة شفافة · خصوصية محترمة</div>
+      </div>
+      <div class="hero-visual">
+        <div class="map-preview-card">
+          <div class="map-card-top"><div><b>نبض المنطقة</b><small>الدقهلية، مصر</small></div><span class="live-pill">● مباشر</span></div>
+          <div class="mini-map">
+            <div class="street street-a"></div><div class="street street-b"></div><div class="street street-c"></div><div class="street street-d"></div>
+            <span class="map-pin pin-a">!</span><span class="map-pin pin-b">!</span><span class="map-pin pin-c">✓</span>
+            <span class="map-label label-a">المنصورة</span><span class="map-label label-b">حي الجامعة</span>
+          </div>
+          <div class="map-card-bottom"><span><i class="legend-dot amber"></i> تحتاج متابعة</span><span><i class="legend-dot green"></i> تم الحل</span></div>
+        </div>
+        <div class="floating-note"><span class="float-icon">✓</span><div><b>كل بلاغ له مسار</b><small>من الاستلام إلى الإغلاق</small></div></div>
+      </div>
+    </section>
+
+    <section class="stats-grid section-wrap" aria-label="إحصائيات المنصة">
+      <article class="stat-card"><span class="stat-icon">◎</span><div><strong id="statTotal">—</strong><small>إجمالي البلاغات المنشورة</small></div></article>
+      <article class="stat-card"><span class="stat-icon green-icon">✓</span><div><strong id="statResolved">—</strong><small>بلاغات تم حلها</small></div></article>
+      <article class="stat-card"><span class="stat-icon amber-icon">◷</span><div><strong id="statActive">—</strong><small>بلاغات قيد المتابعة</small></div></article>
+      <article class="stat-card"><span class="stat-icon purple-icon">⌖</span><div><strong>الدقهلية</strong><small>نطاق الإطلاق الأول</small></div></article>
+    </section>
+
+    <section class="section-wrap map-section" id="map-section">
+      <div class="section-heading"><div><div class="eyebrow">استكشف منطقتك</div><h2>الخريطة المجتمعية</h2><p>شاهد البلاغات المنشورة وتفاصيلها على الخريطة.</p></div><button class="btn btn-secondary" id="locateBtn">⌖ موقعي الحالي</button></div>
+      <div class="map-layout">
+        <div class="map-panel"><div id="liveMap" role="application" aria-label="خريطة البلاغات المجتمعية"></div><div class="map-legend"><span><i class="legend-dot amber"></i> قيد المتابعة</span><span><i class="legend-dot green"></i> تم الحل</span><span><i class="legend-dot blue"></i> جديد</span></div></div>
+        <aside class="map-sidebar"><div class="filter-head"><b>تصفية البلاغات</b><button id="clearFilters" class="text-btn">مسح</button></div>
+          <label class="field-label" for="categoryFilter">نوع المشكلة</label><select id="categoryFilter" class="field"><option value="">كل التصنيفات</option><option value="waste">نظافة ومخلفات</option><option value="lighting">إنارة</option><option value="roads">طرق وأرصفة</option><option value="water">مياه وصرف</option><option value="accessibility">إتاحة لذوي الإعاقة</option><option value="parks">حدائق ومساحات عامة</option><option value="other">أخرى</option></select>
+          <label class="field-label" for="statusFilter">حالة البلاغ</label><select id="statusFilter" class="field"><option value="">كل الحالات</option><option value="published">جديد</option><option value="in_progress">قيد المتابعة</option><option value="resolved">تم الحل</option></select>
+          <div class="sidebar-tip"><span>✦</span><p>الموقع الجغرافي تقريبي عند العرض العام لحماية خصوصية المبلّغين.</p></div>
+          <button class="btn btn-primary full-width" id="mapReportBtn">+ أضف بلاغاً على الخريطة</button>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section-wrap reports-section" id="reports-section">
+      <div class="section-heading"><div><div class="eyebrow">صوت المجتمع</div><h2>أحدث البلاغات</h2><p>تابع المشكلات التي شاركها أهل المنطقة.</p></div><a class="text-link" href="#map-section">عرض على الخريطة ←</a></div>
+      <div class="reports-grid" id="reportsGrid"><div class="empty-state">جارٍ تحميل البلاغات…</div></div>
+    </section>
+
+    <section class="impact-banner section-wrap" id="about"><div><div class="eyebrow">التغيير يبدأ بخطوة</div><h2>من ملاحظة صغيرة<br>لأثر كبير.</h2><p>نقطة مساحة مجتمعية مستقلة تساعد السكان على توثيق مشكلات الأماكن العامة ومتابعة تطورها. المنصة ليست جهة حكومية ولا تضمن معالجة البلاغات.</p><button class="btn btn-light" id="bannerReportBtn">شارك أول بلاغ لك</button></div><div class="impact-mark">نقطة<span>.</span></div></section>
+  </main>
+
+  <footer class="site-footer"><div class="footer-main"><a class="brand" href="#home"><img src="assets/logo.svg" alt="" width="42" height="42"><span>نقطة<small>NOQTA</small></span></a><p>مساحة مجتمعية لصوت أوضح وأحياء أفضل.</p><div class="footer-links"><a href="pages/privacy.html">سياسة الخصوصية</a><a href="pages/terms.html">الشروط والأحكام</a><a href="mailto:hello@noqta.example" id="contactLink">تواصل معنا</a><a href="mailto:hello@noqta.example" id="contactEmailLink" class="hidden">أو بالإيميل</a></div></div><div class="footer-bottom"><span>© <span id="year"></span> NOQTA. جميع الحقوق محفوظة.</span><span>Developed by <a href="https://azmyehab.cc" target="_blank" rel="noopener">Azmy Ehab</a></span></div></footer>
+
+  <dialog class="modal" id="authModal" aria-labelledby="authTitle"><form method="dialog" class="modal-card" id="authForm"><button class="modal-close" type="button" aria-label="إغلاق">×</button><div class="eyebrow">مرحباً بك في نقطة</div><h2 id="authTitle">تسجيل الدخول</h2><p class="muted">سجّل الدخول لمتابعة بلاغاتك والمشاركة في تحسين منطقتك.</p><button class="btn btn-google full-width" id="googleAuthBtn" type="button"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.4 5.4 2.5 13.3l7.8 6C12.2 13.7 17.4 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-2.8-.4-4.1H24v8.3h12.7c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.4-4.1 6.8-10.1 6.8-17.4z"/><path fill="#FBBC05" d="M10.3 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.5 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.7-5.9l-7.6-5.9c-2 1.4-4.7 2.4-8.1 2.4-6.6 0-11.8-4.2-13.7-9.9l-7.8 6C6.4 42.6 14.6 48 24 48z"/></svg><span>الدخول بحساب جوجل</span></button><div class="auth-divider"><span>أو بالإيميل</span></div><div id="authNameWrap" class="hidden"><label class="field-label" for="authName">اسمك</label><input class="field" id="authName" type="text" maxlength="60" autocomplete="name" placeholder="الاسم اللي هيظهر جنب بلاغاتك"></div><label class="field-label" for="authEmail">البريد الإلكتروني</label><input class="field" id="authEmail" type="email" required autocomplete="email" placeholder="name@example.com"><label class="field-label" for="authPassword">كلمة المرور</label><input class="field" id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="6 أحرف على الأقل"><button class="btn btn-primary full-width" id="authSubmit" type="button">دخول</button><button class="text-btn full-width switch-auth" id="switchAuth" type="button">ليس لديك حساب؟ أنشئ حساباً</button><p class="form-message" id="authMessage" aria-live="polite"></p></form></dialog>
+
+  <dialog class="modal modal-wide" id="reportDetailModal" aria-labelledby="detailReportTitle">
+    <div class="modal-card">
+      <button class="modal-close" id="closeDetail" type="button" aria-label="إغلاق">×</button>
+      <div class="eyebrow" id="detailCategory">بلاغ مجتمعي</div>
+      <h2 id="detailReportTitle">—</h2>
+      <p class="muted" id="detailMeta"></p>
+      <div class="detail-photo" id="detailPhoto" hidden></div>
+      <p class="detail-description" id="detailDescription"></p>
+      <div class="detail-actions">
+        <button class="btn btn-secondary" id="detailVoteBtn" type="button" aria-pressed="false">أنا كمان <b id="detailVoteCount">0</b></button>
+        <span class="tiny muted">الضغط على «أنا كمان» معناه إنك شفت المشكلة نفسها.</span>
+      </div>
+      <p class="form-message" id="detailVoteMessage" aria-live="polite"></p>
+      <h3 class="detail-subtitle">مسار البلاغ</h3>
+      <ol class="timeline" id="detailTimeline"><li class="timeline-empty">لا توجد تحديثات على البلاغ لسه.</li></ol>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="reportModal" aria-labelledby="reportModalTitle"><form class="modal-card report-form" id="reportForm"><button type="button" class="modal-close" id="closeReport" aria-label="إغلاق">×</button><div class="eyebrow">شارك في تحسين منطقتك</div><h2 id="reportModalTitle">إضافة بلاغ جديد</h2><p class="muted">اكتب معلومات دقيقة، ولا تنشر بيانات شخصية أو صور أشخاص دون موافقتهم.</p>
+    <div class="reporter-box" id="reporterSignedIn" hidden>
+      <b>هتبعت البلاغ باسم حسابك</b>
+      <p>فريق الإدارة بيشوف اسمك وإيميلك ورقم تليفونك (لو مسجّله) للتواصل بخصوص البلاغ، ومش بيظهروا لأي حد تاني ولا في الصفحة العامة.</p>
+    </div>
+    <div class="reporter-box" id="reporterAnonymous" hidden>
+      <b>هتبعت البلاغ من غير حساب</b>
+      <p>رقم الموبايل مطلوب للمتابعة والتأكد إن البلاغ حقيقي، وبيظهر للإدارة بس ومش بيظهر للعامة (من غير كود تحقق). البلاغ بيتنشر باسم «مجهول».</p>
+      <label class="field-label" for="reportPhone">رقم الموبايل *</label>
+      <input class="field" id="reportPhone" type="tel" inputmode="tel" dir="ltr" maxlength="16" autocomplete="tel" placeholder="01012345678">
+      <label class="field-label" for="reportName">اسمك (اختياري)</label>
+      <input class="field" id="reportName" type="text" maxlength="60" autocomplete="name" placeholder="الاسم اللي الإدارة تشوفه">
+    </div>
+    <input type="text" id="reportWebsite" name="website" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="field-label" for="reportTitle">عنوان البلاغ *</label><input class="field" id="reportTitle" maxlength="100" required placeholder="مثال: عمود إنارة لا يعمل">
+    <label class="field-label" for="reportCategory">التصنيف *</label><select class="field" id="reportCategory" required><option value="">اختر التصنيف</option><option value="waste">نظافة ومخلفات</option><option value="lighting">إنارة</option><option value="roads">طرق وأرصفة</option><option value="water">مياه وصرف</option><option value="accessibility">إتاحة لذوي الإعاقة</option><option value="parks">حدائق ومساحات عامة</option><option value="other">أخرى</option></select>
+    <label class="field-label" for="reportDescription">وصف المشكلة *</label><textarea class="field textarea" id="reportDescription" required minlength="20" maxlength="1500" placeholder="اشرح المشكلة ومكانها وما الذي يحتاج إلى تحسين…"></textarea>
+    <button type="button" class="btn btn-secondary full-width" id="reportCurrentLocationBtn">◎ تحديد موقعي الحالي تلقائياً</button>
+    <div class="location-row"><div><label class="field-label" for="reportLat">خط العرض *</label><input class="field" id="reportLat" type="number" step="any" required placeholder="31.04"></div><div><label class="field-label" for="reportLng">خط الطول *</label><input class="field" id="reportLng" type="number" step="any" required placeholder="31.38"></div></div>
+    <button type="button" class="btn btn-secondary full-width" id="pickLocationBtn">⌖ أو اختار الموقع من الخريطة</button>
+    <p class="tiny muted" id="locationMessage" aria-live="polite">لن يتم تحديد موقعك إلا بعد الضغط على الزر والسماح للمتصفح بذلك.</p>
+    <label class="field-label" for="reportArea">المنطقة / أقرب شارع</label><input class="field" id="reportArea" maxlength="120" placeholder="مثال: حي الجامعة، المنصورة">
+    <label class="field-label" for="reportImage">صورة توضيحية (اختياري)</label><input class="field file-field" id="reportImage" type="file" accept="image/jpeg,image/png,image/webp">
+    <p class="tiny muted">تُراجع البلاغات قبل النشر وفق سياسة المنصة. لا ترفع مستندات أو صوراً تحتوي بيانات حساسة.</p>
+    <div class="duplicate-box hidden" id="duplicateBox" role="status">
+      <b>لقينا بلاغات قريبة منك ممكن تكون نفس المشكلة</b>
+      <ul id="duplicateList"></ul>
+      <p class="tiny">لو المشكلة مختلفة فعلاً، اضغط «إرسال» تاني وهنستقبل بلاغك.</p>
+    </div>
+    <button class="btn btn-primary full-width" id="submitReport" type="submit">إرسال البلاغ للمراجعة</button><p class="form-message" id="reportMessage" aria-live="polite"></p>
+  </form></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script type="module" src="js/app.js"></script>
+</body></html>
