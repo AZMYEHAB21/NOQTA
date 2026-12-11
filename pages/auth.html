@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <script src="../js/theme.js?v=20261211v"></script>
+  <script src="../js/theme.js?v=20261211x"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0a0e11">
   <meta name="color-scheme" content="dark light">
@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=20261211v">
-  <link rel="stylesheet" href="../css/app.css?v=20261211v">
+  <link rel="stylesheet" href="../css/style.css?v=20261211x">
+  <link rel="stylesheet" href="../css/app.css?v=20261211x">
 </head>
 <body class="app">
   <header class="site-header">
@@ -89,8 +89,19 @@
     const hash = location.hash || "";
     const type = (hash.match(/type=([a-z_]+)/) || [])[1] || "";
     const hasToken = /access_token=|code=/.test(hash + location.search);
+    const linkError = (hash.match(/error_code=([a-z_]+)/) || [])[1] || (hash.match(/error=([a-z_]+)/) || [])[1] || "";
 
-    if (type === "recovery") {
+    if (linkError) {
+      // لينك منتهي أو مستخدم قبل كده: بنشرح السبب بدل ما نسيب المستخدم قدام فورم فاضي.
+      show("#loginForm");
+      msg(
+        "#loginMessage",
+        linkError === "otp_expired"
+          ? "اللينك ده انتهت صلاحيته أو اتستخدم قبل كده. اكتب إيميلك تحت واضغط «نسيت كلمة المرور؟» عشان نبعتلك لينك جديد."
+          : "اللينك ده مش صالح. جرّب تطلب لينك جديد من تحت.",
+      );
+      history.replaceState(null, "", "auth.html");
+    } else if (type === "recovery") {
       show("#newPassForm");
     } else if (hasToken && ["signup", "invite", "email_change", "magiclink"].includes(type)) {
       show("#donePanel");
