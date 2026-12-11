@@ -1443,7 +1443,15 @@ async function boot() {
   initOffline();
   initMap();
   const redirectError = takeAuthRedirectError();
-  const recoveryInUrl = /(^|[#&])type=recovery/.test(location.hash);
+  let recoveryInUrl = /(^|[#&])type=recovery/.test(location.hash);
+  try {
+    if (sessionStorage.getItem("noqta-recovery")) {
+      recoveryInUrl = true;
+      sessionStorage.removeItem("noqta-recovery");
+    }
+  } catch (e) {
+    // التخزين مقفول: نكمل بالهاش بس.
+  }
   if (!client) {
     await loadReports();
     document.body.classList.remove("booting");
