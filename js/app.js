@@ -325,7 +325,9 @@ async function loadPublicStats() {
   let avg = "—";
   if (hours !== null && hours !== undefined) {
     const h = Number(hours);
-    avg = h < 24 ? `${h.toLocaleString("ar-EG-u-nu-latn")} ساعة` : `${Math.round(h / 24).toLocaleString("ar-EG-u-nu-latn")} يوم`;
+    if (h < 1) avg = "أقل من ساعة";
+    else if (h < 24) avg = `${Math.round(h).toLocaleString("ar-EG-u-nu-latn")} ساعة`;
+    else avg = `${Math.round(h / 24).toLocaleString("ar-EG-u-nu-latn")} يوم`;
   }
   set("#statAvg", avg);
 }
@@ -342,7 +344,7 @@ async function loadReports() {
   }
   const { data, error } = await client
     .from("public_reports")
-    .select("id,title,description,category,status,latitude,longitude,area,created_at")
+    .select("id,title,description,category,status,latitude,longitude,area,created_at,photo_path,photo_paths")
     .order("created_at", { ascending: false })
     .limit(100);
   if (error) {
