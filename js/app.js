@@ -509,6 +509,8 @@ function setGatePanel(panel) {
   $("#gateForm").hidden = panel !== "auth";
   $("#resetForm").hidden = panel !== "reset";
   $("#newPassForm").hidden = panel !== "newpass";
+  // بنخفي التبويبات والدخول كزائر وقت استعادة كلمة المرور.
+  $("#authGate")?.classList.toggle("recovery-mode", panel === "newpass");
   const gate = $("#authGate");
   if (gate) gate.scrollTop = 0;
 }

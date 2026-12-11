@@ -2395,3 +2395,12 @@ body.app .reset-check {
   font-weight: 700;
   line-height: 1;
 }
+
+
+/* وضع استعادة كلمة المرور: بدون تبويبات ولا دخول كزائر */
+body.app .gate.recovery-mode .gate-tabs,
+body.app .gate.recovery-mode .gate-guest,
+body.app .gate.recovery-mode .gate-legal,
+body.app .gate.recovery-mode .gate-visual {
+  display: none;
+}
