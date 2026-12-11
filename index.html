@@ -109,7 +109,7 @@
       var h = location.hash || "";
       var s = location.search || "";
       if (/type=recovery|access_token=|type=signup|type=invite|type=email_change|error_description=/.test(h + s)) {
-        location.replace("app.html" + s + h);
+        location.replace("pages/auth.html" + s + h);
       }
     })();
 

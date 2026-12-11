@@ -4,6 +4,13 @@
   <meta charset="UTF-8">
   <script src="js/theme.js?v=20261211n"></script>
   <script>
+    // التطبيق بيتبلّغ منه بس. أي فتح من متصفح عادي بيودّي على صفحة الدخول/الاستعادة.
+    (function () {
+      var native = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
+      if (!native) location.replace("pages/auth.html" + location.search + location.hash);
+    })();
+  </script>
+  <script>
     // نلتقط علامة استعادة كلمة المرور قبل ما supabase-js يستهلك الهاش ويشيله.
     try {
       if (/(^|[#&])type=recovery/.test(location.hash || "")) sessionStorage.setItem("noqta-recovery", "1");

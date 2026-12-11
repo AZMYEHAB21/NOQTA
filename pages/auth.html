@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <script src="../js/theme.js?v=20261211t"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0e11">
+  <meta name="color-scheme" content="dark light">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="الدخول واستعادة كلمة المرور في نقطة.">
+  <title>الدخول واستعادة كلمة المرور | نقطة</title>
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=20261211t">
+  <link rel="stylesheet" href="../css/app.css?v=20261211t">
+</head>
+<body class="app">
+  <header class="site-header">
+    <a class="brand" href="../index.html" aria-label="رجوع إلى نقطة"><img src="../assets/mark.svg" alt="" width="30" height="30"><span>نقطة</span></a>
+    <a class="btn btn-ghost back-link" href="../index.html">→ رجوع</a>
+  </header>
+
+  <main class="wrap auth-wrap" id="main">
+    <div class="auth-card">
+      <div class="gate-brand"><img src="../assets/mark.svg" alt="" width="30" height="30"><span>نقطة</span></div>
+
+      <!-- 1) تعيين كلمة مرور جديدة (من لينك الاستعادة) -->
+      <form id="newPassForm" hidden novalidate>
+        <h1>كلمة مرور جديدة</h1>
+        <p class="gate-sub">اختار كلمة مرور جديدة لحسابك، 6 أحرف على الأقل. وبعدها سجّل دخولك من التطبيق.</p>
+        <label class="field-label" for="pass1">كلمة المرور الجديدة</label>
+        <input class="field" id="pass1" type="password" minlength="6" dir="ltr" autocomplete="new-password" placeholder="6 أحرف على الأقل">
+        <label class="field-label" for="pass2">تأكيد كلمة المرور</label>
+        <input class="field" id="pass2" type="password" minlength="6" dir="ltr" autocomplete="new-password" placeholder="اكتبها تاني">
+        <button class="btn btn-primary full-width" id="passSubmit" type="submit">تعيين كلمة المرور</button>
+        <p class="form-message" id="passMessage" aria-live="polite"></p>
+      </form>
+
+      <!-- 2) نتيجة (تأكيد إيميل / تغيير كلمة المرور) -->
+      <div id="donePanel" hidden>
+        <h1 id="doneTitle">تم</h1>
+        <p class="gate-sub" id="doneText"></p>
+        <a class="btn btn-primary full-width" href="../index.html#download">افتح التطبيق</a>
+        <p class="tiny muted" style="margin-top:12px">التطبيق هو اللي بيتبلّغ منه ويتابع البلاغات. الموقع للتعريف والتحميل بس.</p>
+      </div>
+
+      <!-- 3) الدخول العادي (لأي حد عايز يدخل من المتصفح) -->
+      <form id="loginForm" hidden novalidate>
+        <h1>الدخول لحسابك</h1>
+        <p class="gate-sub">التطبيق هو اللي بيبلّغ ويتابع البلاغات. الدخول هنا للاستعادة والتأكيد بس.</p>
+        <button class="btn btn-google" id="googleBtn" type="button">
+          <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.4 5.4 2.5 13.3l7.8 6C12.2 13.7 17.4 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-2.8-.4-4.1H24v8.3h12.7c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.4-4.1 6.8-10.1 6.8-17.4z"/><path fill="#FBBC05" d="M10.3 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.5 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.7-5.9l-7.6-5.9c-2 1.4-4.7 2.4-8.1 2.4-6.6 0-11.8-4.2-13.7-9.9l-7.8 6C6.4 42.6 14.6 48 24 48z"/></svg>
+          <span>المتابعة بحساب جوجل</span>
+        </button>
+        <div class="auth-divider"><span>أو بالإيميل</span></div>
+        <label class="field-label" for="email">البريد الإلكتروني</label>
+        <input class="field" id="email" type="email" inputmode="email" dir="ltr" autocomplete="email" placeholder="name@example.com">
+        <label class="field-label" for="password">كلمة المرور</label>
+        <input class="field" id="password" type="password" minlength="6" dir="ltr" autocomplete="current-password" placeholder="6 أحرف على الأقل">
+        <button class="btn btn-primary full-width" id="loginSubmit" type="submit">دخول</button>
+        <button class="gate-forgot" id="forgotBtn" type="button">نسيت كلمة المرور؟</button>
+        <p class="form-message" id="loginMessage" aria-live="polite"></p>
+      </form>
+
+      <!-- 4) بعد الدخول: التطبيق هو المكان -->
+      <div id="signedInPanel" hidden>
+        <h1>إنت داخل بالفعل</h1>
+        <p class="gate-sub" id="signedInText"></p>
+        <a class="btn btn-primary full-width" href="../index.html#download">نزّل التطبيق وافتحه</a>
+        <button class="btn btn-secondary full-width" id="signOutBtn" type="button" style="margin-top:10px">تسجيل الخروج</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module">
+    import { SUPABASE_URL, SUPABASE_ANON_KEY } from "../js/config.js";
+
+    const $ = (s) => document.querySelector(s);
+    const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+    });
+    const panels = ["#newPassForm", "#donePanel", "#loginForm", "#signedInPanel"];
+    const show = (sel) => panels.forEach((p) => { $(p).hidden = p !== sel; });
+    const msg = (id, text, ok) => { const el = $(id); el.textContent = text; el.classList.toggle("ok", !!ok); };
+
+    const hash = location.hash || "";
+    const type = (hash.match(/type=([a-z_]+)/) || [])[1] || "";
+    const hasToken = /access_token=|code=/.test(hash + location.search);
+
+    if (type === "recovery") {
+      show("#newPassForm");
+    } else if (hasToken && ["signup", "invite", "email_change", "magiclink"].includes(type)) {
+      show("#donePanel");
+      $("#doneTitle").textContent = "تم تأكيد إيميلك";
+      $("#doneText").textContent = "حسابك جاهز. حمّل التطبيق وسجّل دخولك من هناك عشان تبلّغ وتتابع بلاغاتك.";
+    } else {
+      const { data } = await client.auth.getSession();
+      if (data && data.session) {
+        show("#signedInPanel");
+        $("#signedInText").textContent =
+          "إنت مسجّل دخول" + (data.session.user?.email ? " بـ" + data.session.user.email : "") +
+          ". البلاغات والخريطة موجودين في تطبيق نقطة بس.";
+      } else {
+        show("#loginForm");
+      }
+    }
+
+    // لو سوبابيز بعت حدث استعادة كلمة المرور بعد قراءة اللينك.
+    client.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") show("#newPassForm");
+    });
+
+    $("#passSubmit")?.addEventListener("click", async (e) => {
+      e.preventDefault();
+      const a = $("#pass1").value;
+      const b = $("#pass2").value;
+      if (a.length < 6) return msg("#passMessage", "كلمة المرور لازم 6 أحرف على الأقل.");
+      if (a !== b) return msg("#passMessage", "الكلمتين مش زي بعض.");
+      const { error } = await client.auth.updateUser({ password: a });
+      if (error) return msg("#passMessage", "مقدرناش نغيّر كلمة المرور: " + error.message);
+      await client.auth.signOut();
+      history.replaceState(null, "", "auth.html");
+      show("#donePanel");
+      $("#doneTitle").textContent = "اتغيرت كلمة المرور";
+      $("#doneText").textContent = "تقدر تسجّل دخولك من تطبيق نقطة بكلمة المرور الجديدة.";
+    });
+
+    $("#loginSubmit")?.addEventListener("click", async (e) => {
+      e.preventDefault();
+      const email = $("#email").value.trim();
+      const password = $("#password").value;
+      if (!email || password.length < 6) return msg("#loginMessage", "اكتب الإيميل وكلمة المرور.");
+      const { error } = await client.auth.signInWithPassword({ email, password });
+      if (error) return msg("#loginMessage", "الدخول مش مظبوط: " + error.message);
+      show("#signedInPanel");
+      $("#signedInText").textContent = "إنت مسجّل دخول بـ" + email + ". البلاغات والخريطة في التطبيق بس.";
+    });
+
+    $("#forgotBtn")?.addEventListener("click", async () => {
+      const email = $("#email").value.trim();
+      if (!email) return msg("#loginMessage", "اكتب إيميلك الأول عشان نبعت لينك الاستعادة.");
+      const { error } = await client.auth.resetPasswordForEmail(email, {
+        redirectTo: "https://azmyehab21.github.io/NOQTA/pages/auth.html",
+      });
+      if (error) return msg("#loginMessage", "مقدرناش نبعت اللينك: " + error.message);
+      msg("#loginMessage", "بعتنا لينك الاستعادة على إيميلك.", true);
+    });
+
+    $("#googleBtn")?.addEventListener("click", async () => {
+      const { error } = await client.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: "https://azmyehab21.github.io/NOQTA/pages/auth.html" },
+      });
+      if (error) msg("#loginMessage", "دخول جوجل مش متاح دلوقتي.");
+    });
+
+    $("#signOutBtn")?.addEventListener("click", async () => {
+      await client.auth.signOut();
+      show("#loginForm");
+    });
+  </script>
+</body>
+</html>
