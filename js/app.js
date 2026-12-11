@@ -1154,9 +1154,24 @@ async function loadReportPhotos(rows) {
     paths.push(...list);
   });
   if (!paths.length) return;
-  const { data, error } = await client.storage.from(PUBLIC_IMAGE_BUCKET).createSignedUrls(paths, 3600);
+  const bucket = client.storage.from(PUBLIC_IMAGE_BUCKET);
+  const { data, error } = await bucket.createSignedUrls(paths, 3600);
   if (error || !data) return;
   const byPath = new Map(data.filter((d) => d.signedUrl).map((d) => [d.path, d.signedUrl]));
+
+  // الصورة المرفوعة للتو ممكن التخزين ياخد ثواني لحد ما يبقى ليها رابط موقّع:
+  // بنعيد المحاولة مرة واحدة بعد لحظة بدل ما الصورة تختفي.
+  const missing = [...new Set(paths)].filter((p) => !byPath.has(p));
+  if (missing.length) {
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    const retry = await bucket.createSignedUrls(missing, 3600);
+    if (retry.data) {
+      retry.data.forEach((d) => {
+        if (d.signedUrl) byPath.set(d.path, d.signedUrl);
+      });
+    }
+  }
+
   owners.forEach(({ id, list }) => {
     const urls = list.map((p) => byPath.get(p)).filter(Boolean);
     if (urls.length) photoUrls.set(id, urls);
