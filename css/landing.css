@@ -256,8 +256,9 @@ body.app.landing .landing-cta-box p {
     padding: 26px 16px;
   }
 
-  body.app.landing .landing-nav a:not(.btn) {
-    display: none;
+  body.app.landing .landing-nav {
+    gap: 12px;
+    font-size: 12.5px;
   }
 }
 
