@@ -2426,7 +2426,15 @@ body.app .detail-photo.is-multi img {
   border: 1px solid var(--line);
 }
 
-body.app .detail-photo.is-multi img:first-child {
+/* صورتين: متساويتين جنب بعض */
+body.app .detail-photo.is-two img,
+body.app .detail-photo.is-two img:first-child {
+  grid-column: auto;
+  height: 165px;
+}
+
+/* تلاتة: واحدة كبيرة فوق واتنين متساويين تحت */
+body.app .detail-photo.is-three img:first-child {
   grid-column: 1 / -1;
   height: 210px;
 }

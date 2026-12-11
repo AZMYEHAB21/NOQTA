@@ -1309,6 +1309,8 @@ async function openReportDetail(reportId) {
   const gallery = $("#detailPhoto");
   gallery.hidden = !photos.length;
   gallery.classList.toggle("is-multi", photos.length > 1);
+  gallery.classList.toggle("is-two", photos.length === 2);
+  gallery.classList.toggle("is-three", photos.length >= 3);
   gallery.innerHTML = photos
     .map(
       (url, index) =>
