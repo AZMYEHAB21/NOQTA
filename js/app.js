@@ -1281,7 +1281,14 @@ async function checkForUpdate() {
     const res = await fetch(`https://azmyehab21.github.io/NOQTA/version.json?cb=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) return;
     const info = await res.json();
-    const current = String(APP_VERSION || "0").split(".").map((n) => parseInt(n, 10) || 0);
+    let installed = APP_VERSION;
+    try {
+      const info2 = await window.Capacitor?.Plugins?.App?.getInfo?.();
+      if (info2 && info2.version) installed = info2.version;
+    } catch (e) {
+      // لو مقدرناش نقرا نسخة التطبيق، بنستخدم رقم نسخة الويب.
+    }
+    const current = String(installed || "0").split(".").map((n) => parseInt(n, 10) || 0);
     const needed = String(info.native_min || "0").split(".").map((n) => parseInt(n, 10) || 0);
     const older = needed[0] > current[0] || (needed[0] === current[0] && (needed[1] || 0) > (current[1] || 0));
     if (!older) return;

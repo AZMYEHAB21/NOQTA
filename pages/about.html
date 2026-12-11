@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <script src="../js/theme.js?v=20261211l"></script>
+  <script src="../js/theme.js?v=20261211m"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0a0e11">
   <meta name="color-scheme" content="dark light">
@@ -13,9 +13,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=20261211l">
-  <link rel="stylesheet" href="../css/app.css?v=20261211l">
-  <link rel="stylesheet" href="../css/info.css?v=20261211l">
+  <link rel="stylesheet" href="../css/style.css?v=20261211m">
+  <link rel="stylesheet" href="../css/app.css?v=20261211m">
+  <link rel="stylesheet" href="../css/info.css?v=20261211m">
 </head>
 <body class="app">
   <header class="site-header">
@@ -75,6 +75,7 @@
     <p class="info-foot">صُنع في مصر · <span id="year2">2026</span></p>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script type="module">
     import { APP_VERSION } from "../js/config.js";
     import { createSupabaseClient } from "../js/shared.js";
@@ -102,6 +103,15 @@
       }
     } catch (e) {
       // مش قادرين نقراها: نعرض رقم نسخة الويب.
+    }
+    if (version === APP_VERSION) {
+      try {
+        const r = await fetch("../version.json?cb=" + Date.now(), { cache: "no-store" });
+        const v = await r.json();
+        if (v && (v.apk_version || v.web)) version = v.apk_version || v.web;
+      } catch (e) {
+        // من غير نت: نسيب رقم نسخة الويب.
+      }
     }
     const versionRow = document.getElementById("versionRow");
     if (versionRow) versionRow.textContent = version;
