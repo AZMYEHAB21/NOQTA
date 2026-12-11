@@ -1,9 +1,10 @@
 {
-  "web": "1.0.7",
-  "native_min": 8,
-  "apk_version": "1.0.7",
+  "web": "1.0.8",
+  "native_min": "1.0.8",
+  "apk_version": "1.0.8",
   "apk_url": "https://drive.google.com/file/d/1c6IjxhS6CC1sL4KwMq15LqxlBsZtkkLm/view?usp=sharing",
-  "apk_size": 5291899,
-  "apk_sha256": "dd3dfac2438b961a3b1baedd5960a575048aba9400f684439201fecf6f5878c2",
-  "notes": "نسخة الويب الحالية ونسخة التطبيق الأصلية المطلوبة."
+  "apk_size": 5253422,
+  "apk_sha256": "eca3c78611d2e424cb09b88c279dc728f77afdb901f11e060a0aa7dc08f59443",
+  "notes": "نسخة الويب الحالية ونسخة التطبيق الأصلية المطلوبة.",
+  "native_code": 9
 }

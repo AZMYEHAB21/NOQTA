@@ -1,8 +1,8 @@
 // Service worker نقطة: الملفات الأساسية من الكاش، والتحديثات من الشبكة الأول.
-const CACHE_NAME = "noqta-shell-v25";
+const CACHE_NAME = "noqta-shell-v26";
 const SHELL = [
   "./",
-  "./index.html",
+  "./app.html",
   "./css/style.css",
   "./css/app.css",
   "./js/app.js",
@@ -52,6 +52,6 @@ self.addEventListener("fetch", (event) => {
           return response;
         })
       : caches.match(request).then((cached) => cached || fetch(request))
-    ).catch(() => caches.match(request).then((cached) => cached || caches.match("./index.html"))),
+    ).catch(() => caches.match(request).then((cached) => cached || caches.match("./app.html"))),
   );
 });

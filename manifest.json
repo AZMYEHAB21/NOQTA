@@ -5,14 +5,21 @@
   "description": "منصة مجتمعية لرصد مشكلات الأحياء ومتابعتها في الدقهلية.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./index.html",
+  "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait-primary",
   "background_color": "#0a0e11",
   "theme_color": "#0a0e11",
-  "categories": ["utilities", "social", "government"],
+  "categories": [
+    "utilities",
+    "social",
+    "government"
+  ],
   "prefer_related_applications": false,
   "icons": [
     {

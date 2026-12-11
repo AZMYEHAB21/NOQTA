@@ -1288,9 +1288,11 @@ async function checkForUpdate() {
     } catch (e) {
       // لو مقدرناش نقرا نسخة التطبيق، بنستخدم رقم نسخة الويب.
     }
-    const current = String(installed || "0").split(".").map((n) => parseInt(n, 10) || 0);
-    const needed = String(info.native_min || "0").split(".").map((n) => parseInt(n, 10) || 0);
-    const older = needed[0] > current[0] || (needed[0] === current[0] && (needed[1] || 0) > (current[1] || 0));
+    // المقارنة بين أرقام النسخة (1.2.3) مش أرقام البيلد، عشان الشريط يختفي أول ما النسخة تبقى مساوية.
+    const parts = (v) => String(v || "0").split(".").map((n) => parseInt(n, 10) || 0);
+    const current = parts(installed);
+    const needed = parts(info.native_min);
+    const older = [0, 1, 2].some((i) => (needed[i] || 0) > (current[i] || 0));
     if (!older) return;
     const bar = document.createElement("div");
     bar.className = "update-bar";
