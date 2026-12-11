@@ -113,37 +113,52 @@
       }
     })();
 
-    (async function () {
+    (function () {
       var SUPA_URL = "https://uslgkhiuqqegzsbebccg.supabase.co";
       var ANON = "sb_publishable_mCVsmJmH3tQztyh-dBDJ8Q_yKhAeUxO";
       var num = function (n) { return Number(n).toLocaleString("ar-EG-u-nu-latn"); };
-      try {
-        var res = await fetch("version.json?cb=" + Date.now(), { cache: "no-store" });
-        var info = await res.json();
-        var dl = document.getElementById("downloadBtn");
-        if (info.apk_url) dl.href = info.apk_url;
-        document.getElementById("versionNote").textContent =
-          (info.apk_version ? "الإصدار " + info.apk_version : "") +
-          (info.apk_size ? " · " + (info.apk_size / 1048576).toFixed(1) + " ميجابايت" : "");
-        document.getElementById("appMeta").textContent =
-          "لأندرويد" + (info.apk_version ? " · الإصدار " + info.apk_version : "") + " · مجاني · من غير جوجل بلاي";
-      } catch (e) {}
-      try {
-        var r = await fetch(SUPA_URL + "/rest/v1/public_reports?select=status", {
-          headers: { apikey: ANON, Authorization: "Bearer " + ANON }
-        });
-        var rows = await r.json();
-        if (!Array.isArray(rows)) rows = [];
-        document.getElementById("stTotal").textContent = num(rows.length);
-        var resolved = rows.filter(function (x) { return x.status === "resolved"; });
-        document.getElementById("stResolved").textContent = num(resolved.length);
-        document.getElementById("stActive").textContent = num(
-          rows.filter(function (x) { return x.status === "published" || x.status === "in_progress"; }).length
-        );
-        document.getElementById("stPending").textContent = num(
-          rows.filter(function (x) { return x.status === "pending"; }).length
-        );
-      } catch (e) {}
+      var set = function (id, value) {
+        var el = document.getElementById(id);
+        if (el && el.textContent !== value) el.textContent = value; // بنغيّر الرقم بس لو اتغيّر فعلاً، من غير أي رعشة
+      };
+
+      fetch("version.json?cb=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (info) {
+          var dl = document.getElementById("downloadBtn");
+          if (info.apk_url) dl.href = info.apk_url;
+          set("versionNote",
+            (info.apk_version ? "الإصدار " + info.apk_version : "") +
+            (info.apk_size ? " · " + (info.apk_size / 1048576).toFixed(1) + " ميجابايت" : ""));
+          set("appMeta",
+            "لأندرويد" + (info.apk_version ? " · الإصدار " + info.apk_version : "") + " · مجاني · من غير جوجل بلاي");
+        })
+        .catch(function () {});
+
+      function loadStats() {
+        return fetch(SUPA_URL + "/rest/v1/public_reports?select=status", {
+          headers: { apikey: ANON, Authorization: "Bearer " + ANON },
+          cache: "no-store"
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (rows) {
+            if (!Array.isArray(rows)) return;
+            set("stTotal", num(rows.length));
+            set("stResolved", num(rows.filter(function (x) { return x.status === "resolved"; }).length));
+            set("stActive", num(rows.filter(function (x) {
+              return x.status === "published" || x.status === "in_progress";
+            }).length));
+            set("stPending", num(rows.filter(function (x) { return x.status === "pending"; }).length));
+          })
+          .catch(function () {});
+      }
+
+      loadStats();
+      // تحديث هادي كل دقيقة، وأول ما الصفحة ترجع للتركيز.
+      setInterval(loadStats, 60000);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) loadStats();
+      });
     })();
   </script>
 </body>

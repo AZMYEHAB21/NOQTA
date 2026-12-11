@@ -267,3 +267,9 @@ body.app.landing .landing-cta-box p {
     width: 150px;
   }
 }
+
+/* أرقام ثابتة العرض عشان التحديث التلقائي ما يزقّش النص */
+body.app.landing .landing-stat strong {
+  font-variant-numeric: tabular-nums;
+  min-height: 1.2em;
+}
