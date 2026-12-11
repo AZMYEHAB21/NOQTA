@@ -1,5 +1,5 @@
 // ضع بيانات مشروع Supabase هنا. استخدم Project URL و anon/publishable key فقط.
-export const APP_VERSION = "1.0.0";
+export const APP_VERSION = "1.0.3";
 
 export const SUPABASE_URL = "https://uslgkhiuqqegzsbebccg.supabase.co";
 export const SUPABASE_ANON_KEY = "sb_publishable_mCVsmJmH3tQztyh-dBDJ8Q_yKhAeUxO";

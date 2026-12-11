@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <script src="../js/theme.js?v=20261211e"></script>
+  <script src="../js/theme.js?v=20261211f"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0a0e11">
   <meta name="color-scheme" content="dark light">
@@ -13,9 +13,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=20261211e">
-  <link rel="stylesheet" href="../css/app.css?v=20261211e">
-  <link rel="stylesheet" href="../css/info.css?v=20261211e">
+  <link rel="stylesheet" href="../css/style.css?v=20261211f">
+  <link rel="stylesheet" href="../css/app.css?v=20261211f">
+  <link rel="stylesheet" href="../css/info.css?v=20261211f">
 </head>
 <body class="app">
   <header class="site-header">
@@ -28,7 +28,6 @@
       <img class="info-mark" src="../assets/mark.svg" alt="شعار نقطة" width="72" height="72">
       <h1>نقطة</h1>
       <p class="info-tag">منصة مجتمعية لرصد مشكلات الأحياء في الدقهلية ومتابعتها.</p>
-      <span class="info-version" id="versionChip">الإصدار 1.0.0</span>
     </section>
 
     <section class="info-block">
@@ -43,7 +42,7 @@
     <section class="info-block">
       <h2 class="marker">بيانات التطبيق</h2>
       <dl class="info-list">
-        <div class="info-row"><dt>الإصدار</dt><dd id="versionRow">1.0.0</dd></div>
+        <div class="info-row"><dt>الإصدار</dt><dd id="versionRow">—</dd></div>
         <div class="info-row"><dt>المطوّر</dt><dd>عزمي إيهاب</dd></div>
         <div class="info-row"><dt>حقوق النشر</dt><dd>© <span id="year">2026</span> عزمي إيهاب</dd></div>
         <div class="info-row"><dt>الموقع</dt><dd><a href="https://azmyehab21.github.io/NOQTA/" target="_blank" rel="noopener">azmyehab21.github.io/NOQTA</a></dd></div>
@@ -89,9 +88,19 @@
       );
     }
     loadStats();
-    const version = APP_VERSION || "1.0.0";
-    document.getElementById("versionChip").textContent = "الإصدار " + version;
-    document.getElementById("versionRow").textContent = version;
+    // الرقم بيتقرأ من التطبيق نفسه (Capacitor) عشان مايبقاش مكتوب بالنص.
+    let version = APP_VERSION || "—";
+    try {
+      const nativeApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+      if (nativeApp && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+        const info = await nativeApp.getInfo();
+        if (info && info.version) version = info.version;
+      }
+    } catch (e) {
+      // مش قادرين نقراها: نعرض رقم نسخة الويب.
+    }
+    const versionRow = document.getElementById("versionRow");
+    if (versionRow) versionRow.textContent = version;
     const year = String(new Date().getFullYear());
     document.getElementById("year").textContent = year;
     document.getElementById("year2").textContent = year;
