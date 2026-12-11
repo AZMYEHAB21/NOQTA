@@ -1,6 +1,9 @@
 {
   "web": "1.0.7",
-  "native_min": 7,
+  "native_min": 8,
+  "apk_version": "1.0.7",
   "apk_url": "https://drive.google.com/file/d/1c6IjxhS6CC1sL4KwMq15LqxlBsZtkkLm/view?usp=sharing",
+  "apk_size": 5242078,
+  "apk_sha256": "66170a0cef19ca7fe89f50dad1889a844f77cea2ac16305f145c8a4985a2f9d7",
   "notes": "نسخة الويب الحالية ونسخة التطبيق الأصلية المطلوبة."
 }
