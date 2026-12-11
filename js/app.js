@@ -1027,6 +1027,10 @@ function setActiveTab(selector) {
 }
 
 function initTabbar() {
+  $("#tabHome")?.addEventListener("click", () => {
+    setActiveTab("#tabHome");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
   $("#tabMap")?.addEventListener("click", () => {
     setActiveTab("#tabMap");
     document.getElementById("map-section")?.scrollIntoView({ behavior: "smooth", block: "start" });

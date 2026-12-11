@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <script src="js/theme.js?v=20261211g"></script>
+  <script src="js/theme.js?v=20261211h"></script>
   <script>
     // نلتقط علامة استعادة كلمة المرور قبل ما supabase-js يستهلك الهاش ويشيله.
     try {
@@ -67,8 +67,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="css/style.css?v=20261211g">
-  <link rel="stylesheet" href="css/app.css?v=20261211g">
+  <link rel="stylesheet" href="css/style.css?v=20261211h">
+  <link rel="stylesheet" href="css/app.css?v=20261211h">
 </head>
 <body class="app booting">
   <a class="skip-link" href="#main">تخطي إلى المحتوى</a>
@@ -266,17 +266,21 @@
 
   <!-- التاب بار -->
   <nav class="tabbar" id="tabbar" aria-label="التنقل السريع">
+    <button class="tab-item" id="tabHome" type="button" data-target="top">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10"/></svg>
+      <span>الرئيسية</span>
+    </button>
     <button class="tab-item active" id="tabMap" type="button" data-target="map-section">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4Zm0 0v13m6-10.5v13"/></svg>
       <span>الخريطة</span>
     </button>
-    <button class="tab-item" id="tabReports" type="button" data-target="reports-section">
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M5 4h14v16l-7-3.5L5 20V4Z"/></svg>
-      <span>البلاغات</span>
-    </button>
     <button class="tab-item tab-cta" id="mobileReportBtn" type="button" aria-label="إضافة بلاغ">
       <span class="tab-cta-inner"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 5.5v13M5.5 12h13"/></svg></span>
       <span>بلاغ</span>
+    </button>
+    <button class="tab-item" id="tabReports" type="button" data-target="reports-section">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M5 4h14v16l-7-3.5L5 20V4Z"/></svg>
+      <span>البلاغات</span>
     </button>
     <button class="tab-item" id="mobileLoginBtn" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0"/></svg>
@@ -368,6 +372,6 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-  <script type="module" src="js/app.js?v=20261211g"></script>
+  <script type="module" src="js/app.js?v=20261211h"></script>
 </body>
 </html>
