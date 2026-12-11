@@ -267,7 +267,7 @@ function renderReports(reports) {
   grid.innerHTML = reports
     .slice(0, 9)
     .map((r) => {
-      const photo = photoUrls.get(r.id);
+      const photo = (photoUrls.get(r.id) || [])[0];
       const votes = voteCounts.get(r.id) || 0;
       return `<article class="report-card" data-report-id="${escapeHTML(r.id)}"><div class="report-image">${
         photo
@@ -308,6 +308,28 @@ function updateStats(reports) {
     .filter((r) => ["published", "in_progress"].includes(r.status))
     .length.toLocaleString("ar-EG-u-nu-latn");
 }
+// إحصائيات حقيقية من الداتابيز (عدد البلاغات، اللي اتحل، ومتوسط وقت الحل).
+async function loadPublicStats() {
+  if (!client) return;
+  const { data, error } = await client.rpc("public_stats");
+  if (error || !data) return;
+  const num = (v) => Number(v || 0).toLocaleString("ar-EG-u-nu-latn");
+  const set = (id, value) => {
+    const el = $(id);
+    if (el) el.textContent = value;
+  };
+  set("#statTotal", num(data.total));
+  set("#statResolved", num(data.resolved));
+  set("#statActive", num(data.active));
+  const hours = data.avg_resolve_hours;
+  let avg = "—";
+  if (hours !== null && hours !== undefined) {
+    const h = Number(hours);
+    avg = h < 24 ? `${h.toLocaleString("ar-EG-u-nu-latn")} ساعة` : `${Math.round(h / 24).toLocaleString("ar-EG-u-nu-latn")} يوم`;
+  }
+  set("#statAvg", avg);
+}
+
 // يجيب البلاغات المنشورة من view public_reports (إحداثيات مقرّبة).
 async function loadReports() {
   if (!client) {
@@ -331,6 +353,7 @@ async function loadReports() {
   allReports = data || [];
   await Promise.all([loadReportPhotos(allReports), loadVoteData()]);
   updateStats(allReports);
+  loadPublicStats();
   applyFilters();
 }
 // تحديث مباشر عند أي تغيير، والموقع كمان بيحدّث نفسه كل دقيقة.
@@ -927,12 +950,18 @@ async function submitReport(event) {
   submit.disabled = true;
   submit.textContent = "جارٍ إرسال البلاغ…";
   try {
-    const file = $("#reportImage").files[0];
-    const storagePath = file ? await uploadImage(file) : null;
+    const files = Array.from($("#reportImage").files || []).slice(0, 3);
+    const photoPaths = [];
+    for (const file of files) {
+      const path = await uploadImage(file);
+      if (path) photoPaths.push(path);
+    }
+    const storagePath = photoPaths[0] || null;
     if (currentUser) {
       const { error } = await client.from("reports").insert({
         user_id: currentUser.id,
         storage_path: storagePath,
+        photo_paths: photoPaths.length ? photoPaths : null,
         title,
         category,
         description,
@@ -955,6 +984,7 @@ async function submitReport(event) {
         p_longitude: lng,
         p_area: area,
         p_storage_path: storagePath,
+        p_storage_paths: photoPaths.length ? photoPaths : null,
         p_phone: phone,
         p_name: $("#reportName").value.trim() || null,
       });
@@ -1040,6 +1070,10 @@ function initEvents() {
   initGate();
   $("#reportForm").addEventListener("submit", submitReport);
   $("#closeReport").addEventListener("click", () => closeModal("#reportModal"));
+  $("#detailShare")?.addEventListener("click", () => {
+    const id = $("#reportDetailModal").dataset.reportId;
+    if (id) shareReport(id);
+  });
   $("#categoryFilter").addEventListener("change", applyFilters);
   $("#statusFilter").addEventListener("change", applyFilters);
   $("#clearFilters").addEventListener("click", () => {
@@ -1104,16 +1138,22 @@ const TIMELINE_LABELS = {
 // يجيب روابط مؤقتة (ساعة) لصور البلاغات المنشورة من البكت الخاص.
 async function loadReportPhotos(rows) {
   if (!client) return;
-  const pending = rows.filter((r) => r.photo_path && !photoUrls.has(r.id));
-  if (!pending.length) return;
-  const { data, error } = await client.storage
-    .from(PUBLIC_IMAGE_BUCKET)
-    .createSignedUrls(pending.map((r) => r.photo_path), 3600);
+  const pending = rows.filter((r) => !photoUrls.has(r.id));
+  const paths = [];
+  const owners = [];
+  pending.forEach((r) => {
+    const list = Array.isArray(r.photo_paths) && r.photo_paths.length ? r.photo_paths : r.photo_path ? [r.photo_path] : [];
+    if (!list.length) return;
+    owners.push({ id: r.id, list });
+    paths.push(...list);
+  });
+  if (!paths.length) return;
+  const { data, error } = await client.storage.from(PUBLIC_IMAGE_BUCKET).createSignedUrls(paths, 3600);
   if (error || !data) return;
-  data.forEach((item) => {
-    if (!item.signedUrl) return;
-    const row = pending.find((r) => r.photo_path === item.path);
-    if (row) photoUrls.set(row.id, item.signedUrl);
+  const byPath = new Map(data.filter((d) => d.signedUrl).map((d) => [d.path, d.signedUrl]));
+  owners.forEach(({ id, list }) => {
+    const urls = list.map((p) => byPath.get(p)).filter(Boolean);
+    if (urls.length) photoUrls.set(id, urls);
   });
 }
 
@@ -1213,6 +1253,30 @@ async function toggleVote(reportId) {
 }
 
 // يفتح نافذة تفاصيل البلاغ: الصورة والوصف ومسار الحالة.
+// لو الصفحة اتفتحت من لينك مشاركة (?report=... أو #report-...) نفتح البلاغ نفسه.
+function openReportFromLink() {
+  const params = new URLSearchParams(location.search);
+  const fromQuery = params.get("report");
+  const fromHash = (location.hash.match(/^#report-([0-9a-fA-F-]{8,})/) || [])[1];
+  const reportId = fromQuery || fromHash;
+  if (!reportId) return;
+  const open = () => {
+    if (!allReports.some((r) => r.id === reportId)) return false;
+    openReportDetail(reportId);
+    return true;
+  };
+  if (open()) return;
+  // ممكن البلاغ لسه بيتحمّل: نستنى شوية ونجرب تاني.
+  let tries = 0;
+  const timer = setInterval(() => {
+    tries += 1;
+    if (open() || tries > 8) {
+      clearInterval(timer);
+      if (tries > 8) toast("البلاغ ده مش موجود أو مش منشور دلوقتي.");
+    }
+  }, 700);
+}
+
 async function openReportDetail(reportId) {
   const report = allReports.find((r) => r.id === reportId);
   if (!report) return;
@@ -1220,16 +1284,56 @@ async function openReportDetail(reportId) {
   $("#detailReportTitle").textContent = report.title;
   $("#detailMeta").textContent = `${report.area || "الدقهلية"} · ${formatDate(report.created_at, true)} · ${statusNames[report.status] || "جديد"}`;
   $("#detailDescription").textContent = report.description || "";
-  const photo = photoUrls.get(report.id);
-  $("#detailPhoto").hidden = !photo;
-  $("#detailPhoto").innerHTML = photo
-    ? `<img src="${escapeHTML(photo)}" alt="صورة البلاغ: ${escapeHTML(report.title)}" loading="lazy" decoding="async">`
-    : "";
+  const photos = photoUrls.get(report.id) || [];
+  const gallery = $("#detailPhoto");
+  gallery.hidden = !photos.length;
+  gallery.classList.toggle("is-multi", photos.length > 1);
+  gallery.innerHTML = photos
+    .map(
+      (url, index) =>
+        `<img src="${escapeHTML(url)}" alt="صورة ${index + 1} من البلاغ: ${escapeHTML(report.title)}" loading="lazy" decoding="async">`,
+    )
+    .join("");
   $("#reportDetailModal").dataset.reportId = report.id;
   setVoteMessage("");
   updateVoteButton(report.id);
   showModal("#reportDetailModal");
   await loadTimeline(report.id);
+}
+
+// لينك مباشر لبلاغ واحد يفتح التفاصيل على طول.
+function reportShareUrl(reportId) {
+  return `${WEB_BASE}?report=${encodeURIComponent(reportId)}`;
+}
+
+// مشاركة عبر Web Share API، ولو مش مدعومة ننسخ اللينك.
+async function shareLink(url, title, text) {
+  try {
+    if (navigator.share) {
+      await navigator.share({ title, text, url });
+      return "shared";
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return "cancelled";
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    toast("اتنسخ لينك المشاركة");
+    return "copied";
+  } catch (e) {
+    // متصفح قديم: نعرض اللينك للمستخدم ينسخه بنفسه.
+    window.prompt("انسخ اللينك ده:", url);
+    return "manual";
+  }
+}
+
+async function shareReport(reportId) {
+  const report = allReports.find((r) => r.id === reportId);
+  const title = report ? report.title : "بلاغ على نقطة";
+  const text = report
+    ? `${report.title} — ${report.area || "الدقهلية"} · ${statusNames[report.status] || "بلاغ"}`
+    : "بلاغ على نقطة";
+  await shareLink(reportShareUrl(reportId), `${title} | نقطة`, text);
 }
 
 // سجل حالة البلاغ (بدون أي بيانات عن صاحب البلاغ).
@@ -1481,6 +1585,7 @@ async function boot() {
   }
   await loadReports();
   subscribeRealtime();
+  openReportFromLink();
   client.auth.onAuthStateChange((event) => {
     if (event === "PASSWORD_RECOVERY") {
       recoveryPending = true;

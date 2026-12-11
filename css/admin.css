@@ -237,9 +237,23 @@
 }
 .admin-filters {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) 190px 190px;
+  grid-template-columns: minmax(180px, 1fr) repeat(4, minmax(130px, 165px)) auto;
   gap: 10px;
   margin: 23px 0 15px;
+  align-items: center;
+}
+
+@media (max-width: 1100px) {
+  .admin-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .admin-filters .search-wrap {
+    grid-column: 1 / -1;
+  }
+  .admin-filters #adminResetFilters {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
 }
 .search-wrap {
   display: flex;

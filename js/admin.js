@@ -56,16 +56,53 @@ function filteredReports() {
   const q = $("#adminSearch").value.trim().toLocaleLowerCase("ar");
   const status = $("#adminStatus").value;
   const category = $("#adminCategory").value;
-  return reports.filter((report) => {
+  const area = $("#adminArea")?.value || "all";
+  const range = $("#adminDate")?.value || "all";
+  const sort = $("#adminSort")?.value || "newest";
+  const now = Date.now();
+  const windowMs = range === "today" ? 24 * 3600 * 1000 : range === "all" ? 0 : Number(range) * 24 * 3600 * 1000;
+  const rows = reports.filter((report) => {
     const haystack = [report.title, report.description, report.area, report.id]
       .join(" ")
       .toLocaleLowerCase("ar");
+    const created = new Date(report.created_at).getTime();
     return (
       (!q || haystack.includes(q)) &&
       (status === "all" || report.status === status) &&
-      (category === "all" || report.category === category)
+      (category === "all" || report.category === category) &&
+      (area === "all" || (report.area || "الدقهلية") === area) &&
+      (!windowMs || (Number.isFinite(created) && now - created <= windowMs))
     );
   });
+  rows.sort((a, b) => {
+    const da = new Date(a.created_at).getTime() || 0;
+    const dbb = new Date(b.created_at).getTime() || 0;
+    return sort === "oldest" ? da - dbb : dbb - da;
+  });
+  return rows;
+}
+
+// يملأ قائمة المناطق من البلاغات المحمّلة (بدون تكرار).
+function populateAreaFilter() {
+  const select = $("#adminArea");
+  if (!select) return;
+  const current = select.value;
+  const areas = [...new Set(reports.map((r) => (r.area || "الدقهلية").trim()).filter(Boolean))].sort((x, y) =>
+    x.localeCompare(y, "ar"),
+  );
+  select.innerHTML =
+    '<option value="all">كل المناطق</option>' +
+    areas.map((a) => `<option value="${escapeHTML(a)}">${escapeHTML(a)}</option>`).join("");
+  select.value = areas.includes(current) ? current : "all";
+}
+
+function resetAdminFilters() {
+  ["#adminSearch", "#adminStatus", "#adminCategory", "#adminArea", "#adminDate", "#adminSort"].forEach((sel) => {
+    const el = $(sel);
+    if (!el) return;
+    el.value = sel === "#adminSearch" ? "" : sel === "#adminSort" ? "newest" : "all";
+  });
+  renderRows();
 }
 function renderRows() {
   const body = $("#adminReportsBody");
@@ -369,6 +406,7 @@ async function loadReports(showToast = false) {
     return;
   }
   reports = data || [];
+  populateAreaFilter();
   renderMetrics();
   renderOverview();
   renderAnalytics();
@@ -668,6 +706,10 @@ function bindEvents() {
   $("#adminSearch").addEventListener("input", renderRows);
   $("#adminStatus").addEventListener("change", renderRows);
   $("#adminCategory").addEventListener("change", renderRows);
+  $("#adminArea")?.addEventListener("change", renderRows);
+  $("#adminDate")?.addEventListener("change", renderRows);
+  $("#adminSort")?.addEventListener("change", renderRows);
+  $("#adminResetFilters")?.addEventListener("click", resetAdminFilters);
   $("#viewOverview").addEventListener("click", (event) => {
     const button = event.target.closest("[data-open-report]");
     if (button) openReport(button.dataset.openReport);
