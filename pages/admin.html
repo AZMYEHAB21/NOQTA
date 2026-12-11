@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
-  <script src="../js/theme.js?v=20261211k"></script>
+  <script src="../js/theme.js?v=20261211l"></script>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a0e11">
   <meta name="robots" content="noindex,nofollow">
@@ -10,7 +10,7 @@
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=20261211k"><link rel="stylesheet" href="../css/admin.css?v=20261211k"><link rel="stylesheet" href="../css/app.css?v=20261211k">
+  <link rel="stylesheet" href="../css/style.css?v=20261211l"><link rel="stylesheet" href="../css/admin.css?v=20261211l"><link rel="stylesheet" href="../css/app.css?v=20261211l">
   <link rel="manifest" href="../manifest.json">
 </head>
 <body class="app admin-body">
@@ -26,6 +26,7 @@
       <div class="admin-label">مساحة العمل</div>
       <a class="side-link active" href="#overview" data-view-link="overview">▦ <span>نظرة عامة</span></a>
       <a class="side-link" href="#reports" data-view-link="reports">▤ <span>إدارة البلاغات</span><b id="pendingSideCount">0</b></a>
+      <a class="side-link" href="#notify" data-view-link="notify">✉ <span>إرسال إشعار</span></a>
       <a class="side-link" href="../index.html">⌖ <span>عرض الموقع</span></a>
       <div class="sidebar-bottom"><div class="secure-note"><span>●</span><div><b>وصول إداري محمي</b><small>تُطبق صلاحيات Supabase</small></div></div><div class="admin-user"><div class="user-avatar" id="adminAvatar">A</div><div class="user-meta"><b id="adminName">مدير المنصة</b><small id="adminRole">Administrator</small></div></div></div>
     </aside>
@@ -67,10 +68,45 @@
       </div>
         <footer class="admin-footer"><span>© <span id="adminYear"></span> NOQTA</span><span>Developed by <a href="https://azmyehab.cc" target="_blank" rel="noopener">Azmy Ehab</a></span></footer>
       </div>
+
+      <div id="viewNotify" class="hidden">
+        <section class="admin-content-card">
+          <div class="content-card-head"><div><h2>إرسال إشعار للمستخدمين</h2><p>الإشعار بيوصل باسم «نقطة» وبأيقونتها على كل الأجهزة اللي مفعّلة الإشعارات.</p></div></div>
+          <div class="notify-grid">
+            <div class="notify-form">
+              <label class="field-label" for="notifyTitle">عنوان الإشعار</label>
+              <input class="field" id="notifyTitle" type="text" maxlength="80" placeholder="مثال: تحديث جديد في نقطة">
+              <label class="field-label" for="notifyBody">نص الإشعار</label>
+              <textarea class="field textarea" id="notifyBody" maxlength="300" placeholder="اكتب رسالة قصيرة وواضحة…"></textarea>
+              <div class="notify-actions">
+                <button class="btn btn-primary" id="notifySend" type="button">إرسال لكل المستخدمين</button>
+                <span class="tiny muted" id="notifyCount">—</span>
+              </div>
+              <p class="form-message" id="notifyMessage" aria-live="polite"></p>
+            </div>
+            <div class="notify-preview-wrap">
+              <span class="eyebrow">معاينة على الموبايل</span>
+              <div class="phone-frame">
+                <div class="phone-status"><span>٩:٤١</span><span>▮▮▮ ⌁</span></div>
+                <div class="phone-notif">
+                  <div class="phone-notif-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="2.6" fill="#fff"/></svg>
+                  </div>
+                  <div class="phone-notif-body">
+                    <div class="phone-notif-head"><b>نقطة</b><small>الآن</small></div>
+                    <div class="phone-notif-title" id="previewTitle">عنوان الإشعار</div>
+                    <div class="phone-notif-text" id="previewBody">نص الإشعار هيظهر هنا زي ما المستخدم هيشوفه بالظبط.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
     </main>
   </div>
 
   <dialog class="admin-modal" id="detailModal"><div class="detail-card"><button class="modal-close" id="closeDetail" aria-label="إغلاق">×</button><div class="eyebrow">مراجعة البلاغ</div><h2 id="detailTitle">تفاصيل البلاغ</h2><div class="detail-meta" id="detailMeta"></div><div class="reporter-card" id="detailReporter"></div><div class="detail-columns"><div class="detail-main"><p id="detailDescription"></p><div class="detail-facts" id="detailFacts"></div><div id="detailImageWrap" class="detail-image-wrap hidden"><img id="detailImage" alt="الصورة المرفقة بالبلاغ"></div><a id="detailMapLink" class="btn btn-secondary" target="_blank" rel="noopener">⌖ فتح الموقع على الخريطة</a></div><aside class="review-panel"><div class="dup-ref"><label class="field-label" for="duplicateRef">رقم البلاغ الأصلي (لو مكرر)</label><input class="field" id="duplicateRef" dir="ltr" maxlength="40" placeholder="مثال: #a1b2c3d4"></div><label class="field-label" for="moderationNote">ملاحظة المراجعة (اختياري)</label><textarea class="field textarea" id="moderationNote" maxlength="1000" placeholder="اكتب سبب القرار أو المعلومات المطلوبة…"></textarea><div class="review-actions"><button class="btn action-publish" data-status="published">✓ اعتماد ونشر</button><button class="btn action-progress" data-status="in_progress">↗ تحويل للمتابعة</button><button class="btn action-resolve" data-status="resolved">✓ تأكيد الحل</button><button class="btn action-info" data-status="needs_info">؟ طلب معلومات</button><button class="btn action-reject" data-status="rejected">× رفض البلاغ</button><button class="btn action-duplicate" data-status="duplicate">≋ تحديد كمكرر</button></div><p class="form-message" id="moderationMessage" aria-live="polite"></p></aside></div><div class="detail-history" id="detailHistory"></div></div></dialog>
   <div class="toast" id="adminToast" role="status" aria-live="polite"></div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script type="module" src="../js/admin.js?v=20261211k"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script type="module" src="../js/admin.js?v=20261211l"></script>
 </body></html>

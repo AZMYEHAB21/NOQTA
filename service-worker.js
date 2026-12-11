@@ -1,5 +1,5 @@
 // Service worker نقطة: الملفات الأساسية من الكاش، والتحديثات من الشبكة الأول.
-const CACHE_NAME = "noqta-shell-v22";
+const CACHE_NAME = "noqta-shell-v23";
 const SHELL = [
   "./",
   "./index.html",

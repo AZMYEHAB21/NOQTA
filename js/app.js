@@ -1,4 +1,4 @@
-import { DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM, PUBLIC_IMAGE_BUCKET, MAX_IMAGE_BYTES } from "./config.js";
+import { DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM, PUBLIC_IMAGE_BUCKET, MAX_IMAGE_BYTES, APP_VERSION } from "./config.js";
 import * as CONFIG from "./config.js";
 import {
   CATEGORY_NAMES,
@@ -1274,6 +1274,26 @@ async function toggleVote(reportId) {
 }
 
 // يفتح نافذة تفاصيل البلاغ: الصورة والوصف ومسار الحالة.
+// التطبيق الأصلي بيقارن نسخته بنسخة الموقع: لو المطلوب أحدث بيظهر شريط تحديث.
+async function checkForUpdate() {
+  if (!isNativeApp()) return;
+  try {
+    const res = await fetch(`https://azmyehab21.github.io/NOQTA/version.json?cb=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return;
+    const info = await res.json();
+    const current = String(APP_VERSION || "0").split(".").map((n) => parseInt(n, 10) || 0);
+    const needed = String(info.native_min || "0").split(".").map((n) => parseInt(n, 10) || 0);
+    const older = needed[0] > current[0] || (needed[0] === current[0] && (needed[1] || 0) > (current[1] || 0));
+    if (!older) return;
+    const bar = document.createElement("div");
+    bar.className = "update-bar";
+    bar.innerHTML = `<span>في نسخة أحدث من نقطة.</span><a href="${escapeHTML(info.apk_url || "#")}" target="_blank" rel="noopener">تنزيل التحديث</a>`;
+    document.body.appendChild(bar);
+  } catch (e) {
+    // من غير نت أو الملف مش موجود: نتجاهل بهدوء.
+  }
+}
+
 // لو الصفحة اتفتحت من لينك مشاركة (?report=... أو #report-...) نفتح البلاغ نفسه.
 function openReportFromLink() {
   const params = new URLSearchParams(location.search);
@@ -1609,6 +1629,7 @@ async function boot() {
   await loadReports();
   subscribeRealtime();
   openReportFromLink();
+  checkForUpdate();
   client.auth.onAuthStateChange((event) => {
     if (event === "PASSWORD_RECOVERY") {
       recoveryPending = true;

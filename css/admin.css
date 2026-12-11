@@ -1138,3 +1138,119 @@
     content: "";
   }
 }
+
+/* ============================ شاشة إرسال الإشعار ============================ */
+
+.notify-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  margin-top: 18px;
+  align-items: start;
+}
+
+.notify-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.notify-form .field,
+.notify-form .textarea {
+  margin-bottom: 10px;
+}
+
+.notify-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.notify-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.phone-frame {
+  background: linear-gradient(180deg, #1b2430 0%, #131a22 100%);
+  border-radius: 26px;
+  padding: 14px 12px 26px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.phone-status {
+  display: flex;
+  justify-content: space-between;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 11px;
+  padding: 2px 6px 12px;
+  direction: ltr;
+}
+
+.phone-notif {
+  display: flex;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 18px;
+  padding: 12px 13px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+.phone-notif-icon {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: #c8461f;
+  display: grid;
+  place-items: center;
+}
+
+.phone-notif-body {
+  min-width: 0;
+}
+
+.phone-notif-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 11px;
+  color: #6b7280;
+  margin-bottom: 3px;
+}
+
+.phone-notif-head b {
+  color: #1f2937;
+  font-size: 12px;
+}
+
+.phone-notif-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 2px;
+  overflow-wrap: anywhere;
+}
+
+.phone-notif-text {
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #4b5563;
+  overflow-wrap: anywhere;
+}
+
+.phone-notif-title.is-placeholder,
+.phone-notif-text.is-placeholder {
+  color: #9ca3af;
+  font-weight: 500;
+}
+
+@media (max-width: 900px) {
+  .notify-grid {
+    grid-template-columns: 1fr;
+  }
+}

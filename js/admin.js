@@ -370,12 +370,15 @@ function exportReportsCsv() {
 const VIEWS = {
   overview: ["نظرة عامة", "ملخص سريع لحالة البلاغات وآخر ما وصل."],
   reports: ["إدارة البلاغات", "اعتمد البلاغات المناسبة، أو اطلب معلومات إضافية، أو ارفض المحتوى المخالف."],
+  notify: ["إرسال إشعار", "اكتب الإشعار وشوف شكله على الموبايل قبل ما تبعته."],
 };
 // يبدّل بين شاشتي «نظرة عامة» و«إدارة البلاغات» ويحدّث الرابط (#overview / #reports).
 function showView(name) {
   const view = VIEWS[name] ? name : "overview";
   $("#viewOverview").classList.toggle("hidden", view !== "overview");
   $("#viewReports").classList.toggle("hidden", view !== "reports");
+  $("#viewNotify")?.classList.toggle("hidden", view !== "notify");
+  if (view === "notify") loadNotifyTargets();
   document
     .querySelectorAll(".side-link[data-view-link]")
     .forEach((a) => a.classList.toggle("active", a.dataset.viewLink === view));
@@ -413,6 +416,55 @@ async function loadReports(showToast = false) {
   renderRows();
   if (showToast) toast("تم تحديث البلاغات.");
 }
+/* ---------------------- إرسال إشعار ---------------------- */
+async function loadNotifyTargets() {
+  const el = $("#notifyCount");
+  if (!el || !db) return;
+  const { count, error } = await db.from("device_tokens").select("id", { count: "exact", head: true });
+  el.textContent = error ? "عدد الأجهزة غير متاح" : `${(count || 0).toLocaleString("ar-EG-u-nu-latn")} جهاز مفعّل الإشعارات`;
+}
+
+function updateNotifyPreview() {
+  const title = $("#notifyTitle").value.trim();
+  const body = $("#notifyBody").value.trim();
+  $("#previewTitle").textContent = title || "عنوان الإشعار";
+  $("#previewBody").textContent = body || "نص الإشعار هيظهر هنا زي ما المستخدم هيشوفه بالظبط.";
+  $("#previewTitle").classList.toggle("is-placeholder", !title);
+  $("#previewBody").classList.toggle("is-placeholder", !body);
+}
+
+function setNotifyMessage(text, isError = false) {
+  const el = $("#notifyMessage");
+  if (!el) return;
+  el.textContent = text || "";
+  el.classList.toggle("is-error", Boolean(isError));
+}
+
+async function sendBroadcast() {
+  if (!db) return;
+  const title = $("#notifyTitle").value.trim();
+  const body = $("#notifyBody").value.trim();
+  if (title.length < 3) return setNotifyMessage("اكتب عنوان الإشعار الأول.", true);
+  if (body.length < 3) return setNotifyMessage("اكتب نص الإشعار.", true);
+  const btn = $("#notifySend");
+  btn.disabled = true;
+  setNotifyMessage("جارٍ الإرسال…");
+  const { data, error } = await db.rpc("broadcast_notification", { p_title: title, p_body: body });
+  btn.disabled = false;
+  if (error) {
+    console.error("broadcast failed:", error);
+    return setNotifyMessage(error.message || "تعذر إرسال الإشعار.", true);
+  }
+  const n = data?.sent_to ?? 0;
+  setNotifyMessage(n ? `تم إرسال الإشعار إلى ${n.toLocaleString("ar-EG-u-nu-latn")} جهاز.` : "مفيش أجهزة مفعّلة الإشعارات لحد الآن.");
+  if (n) {
+    $("#notifyTitle").value = "";
+    $("#notifyBody").value = "";
+    updateNotifyPreview();
+    loadNotifyTargets();
+  }
+}
+
 // يتأكد إن الحساب admin أو moderator قبل ما يفتح اللوحة.
 async function verifyAccess() {
   if (!db) {
@@ -734,6 +786,8 @@ function bindEvents() {
   $("#detailModal").addEventListener("click", (event) => {
     if (event.target === $("#detailModal")) $("#detailModal").close();
   });
+  ["#notifyTitle", "#notifyBody"].forEach((sel) => $(sel)?.addEventListener("input", updateNotifyPreview));
+  $("#notifySend")?.addEventListener("click", sendBroadcast);
   $("#exportCsv").addEventListener("click", exportReportsCsv);
   $("#printReports").addEventListener("click", () => window.print());
   $("#adminBellBtn").addEventListener("click", (event) => {
