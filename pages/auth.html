@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <script src="../js/theme.js?v=20261211u"></script>
+  <script src="../js/theme.js?v=20261211v"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0a0e11">
   <meta name="color-scheme" content="dark light">
@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=20261211u">
-  <link rel="stylesheet" href="../css/app.css?v=20261211u">
+  <link rel="stylesheet" href="../css/style.css?v=20261211v">
+  <link rel="stylesheet" href="../css/app.css?v=20261211v">
 </head>
 <body class="app">
   <header class="site-header">
@@ -34,7 +34,7 @@
         <input class="field" id="pass1" type="password" minlength="6" dir="ltr" autocomplete="new-password" placeholder="6 أحرف على الأقل">
         <label class="field-label" for="pass2">تأكيد كلمة المرور</label>
         <input class="field" id="pass2" type="password" minlength="6" dir="ltr" autocomplete="new-password" placeholder="اكتبها تاني">
-        <button class="btn btn-primary full-width" id="passSubmit" type="submit">تعيين كلمة المرور</button>
+        <button class="btn btn-primary full-width gate-submit" id="passSubmit" type="submit">تعيين كلمة المرور</button>
         <p class="form-message" id="passMessage" aria-live="polite"></p>
       </form>
 
@@ -42,7 +42,7 @@
       <div id="donePanel" hidden>
         <h1 id="doneTitle">تم</h1>
         <p class="gate-sub" id="doneText"></p>
-        <a class="btn btn-primary full-width" href="../index.html#download">افتح التطبيق</a>
+        <a class="btn btn-primary full-width gate-submit" href="../index.html#download">افتح التطبيق</a>
         <p class="tiny muted" style="margin-top:12px">التطبيق هو اللي بيتبلّغ منه ويتابع البلاغات. الموقع للتعريف والتحميل بس.</p>
       </div>
 
@@ -59,7 +59,7 @@
         <input class="field" id="email" type="email" inputmode="email" dir="ltr" autocomplete="email" placeholder="name@example.com">
         <label class="field-label" for="password">كلمة المرور</label>
         <input class="field" id="password" type="password" minlength="6" dir="ltr" autocomplete="current-password" placeholder="6 أحرف على الأقل">
-        <button class="btn btn-primary full-width" id="loginSubmit" type="submit">دخول</button>
+        <button class="btn btn-primary full-width gate-submit" id="loginSubmit" type="submit">دخول</button>
         <button class="gate-forgot" id="forgotBtn" type="button">نسيت كلمة المرور؟</button>
         <p class="form-message" id="loginMessage" aria-live="polite"></p>
       </form>
@@ -68,7 +68,7 @@
       <div id="signedInPanel" hidden>
         <h1>إنت داخل بالفعل</h1>
         <p class="gate-sub" id="signedInText"></p>
-        <a class="btn btn-primary full-width" href="../index.html#download">نزّل التطبيق وافتحه</a>
+        <a class="btn btn-primary full-width gate-submit" href="../index.html#download">نزّل التطبيق وافتحه</a>
         <button class="btn btn-secondary full-width" id="signOutBtn" type="button" style="margin-top:10px">تسجيل الخروج</button>
       </div>
     </div>

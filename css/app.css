@@ -2525,6 +2525,10 @@ body.app .auth-card .gate-sub {
   margin: 0 0 16px;
 }
 
+body.app .auth-card .gate-submit {
+  margin-top: 18px;
+}
+
 body.app .auth-card .gate-forgot {
   margin-top: 12px;
   background: none;
