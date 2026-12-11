@@ -32,6 +32,8 @@ let map,
 // حالة التطبيق: زائر ولا حساب، وأي شاشة ظاهرة في بوابة الدخول.
 let guestMode = false;
 let gateMode = "signup";
+// بوابة استعادة كلمة المرور مفتوحة: ممنوع نقفلها لحد ما الباسورد يتغيّر.
+let recoveryPending = false;
 const WEB_BASE = "https://azmyehab21.github.io/NOQTA/";
 const NATIVE_CALLBACK = "noqta://auth-callback";
 const GUEST_KEY = "noqta-guest";
@@ -361,7 +363,7 @@ async function refreshSession() {
   }
   setIdentityBlocks();
   if (!currentUser && !guestMode && !gateIsOpen()) showGate("signup");
-  if (currentUser || guestMode) hideGate();
+  if ((currentUser || guestMode) && !recoveryPending) hideGate();
   if (currentUser) {
     await loadNotifications();
     subscribeNotifications();
@@ -613,6 +615,7 @@ async function saveNewPassword() {
     if (error) throw error;
     setMessage(message, "تم تغيير كلمة المرور. جارٍ فتح التطبيق…");
     setGuestFlag(false);
+    recoveryPending = false;
     setTimeout(async () => {
       hideGate();
       if (location.hash) history.replaceState(null, "", location.pathname + location.search);
@@ -1460,6 +1463,7 @@ async function boot() {
   }
   await refreshSession();
   if (recoveryInUrl) {
+    recoveryPending = true;
     showGate("login");
     setGatePanel("newpass");
   } else if (!currentUser && !guestMode) {
@@ -1477,6 +1481,7 @@ async function boot() {
   subscribeRealtime();
   client.auth.onAuthStateChange((event) => {
     if (event === "PASSWORD_RECOVERY") {
+      recoveryPending = true;
       showGate("login");
       setGatePanel("newpass");
       setMessage($("#newPassMessage"), "اكتب كلمة المرور الجديدة لحسابك.");
