@@ -1,14 +1,17 @@
-// Service worker بسيط: HTML و JS و CSS من الشبكة الأول (عشان التحديثات توصل)، والباقي من الكاش.
-const CACHE_NAME = "noqta-shell-v11";
+// Service worker نقطة: الملفات الأساسية من الكاش، والتحديثات من الشبكة الأول.
+const CACHE_NAME = "noqta-shell-v13";
 const SHELL = [
   "./",
   "./index.html",
   "./css/style.css",
+  "./css/app.css",
   "./js/app.js",
   "./js/shared.js",
   "./js/config.js",
   "./assets/logo.svg",
+  "./assets/icon-192.png",
   "./manifest.json",
+  "./pages/reset.html",
   "./pages/admin.html",
   "./pages/profile.html",
   "./pages/privacy.html",

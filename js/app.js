@@ -29,6 +29,13 @@ let map,
   duplicateAcknowledged = false,
   installEvent = null;
 
+// حالة التطبيق: زائر ولا حساب، وأي شاشة ظاهرة في بوابة الدخول.
+let guestMode = false;
+let gateMode = "signup";
+const WEB_BASE = "https://azmyehab21.github.io/NOQTA/";
+const NATIVE_CALLBACK = "noqta://auth-callback";
+const GUEST_KEY = "noqta-guest";
+
 const statusNames = { published: "منشور", in_progress: "قيد المتابعة", resolved: "تم الحل" };
 const statusClass = { published: "", in_progress: "", resolved: "resolved" };
 // يحفظ علامة مؤقتة عشان نعرض رسالة نجاح بعد الرجوع من جوجل أو من لينك تأكيد الإيميل.
@@ -111,6 +118,10 @@ function initMap() {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   }).addTo(map);
   markerLayer = L.layerGroup().addTo(map);
+  const dropMapSkeleton = () => $("#mapSkeleton")?.classList.add("is-done");
+  map.once("load", () => setTimeout(dropMapSkeleton, 200));
+  map.whenReady(() => setTimeout(dropMapSkeleton, 400));
+  setTimeout(dropMapSkeleton, 2500);
   map.on("click", (e) => {
     if (!pickMode) return;
     setReportCoordinates(e.latlng.lat, e.latlng.lng, "تم تحديد موقع البلاغ من الخريطة");
@@ -247,7 +258,8 @@ function renderMarkers(reports) {
 function renderReports(reports) {
   const grid = $("#reportsGrid");
   if (!reports.length) {
-    grid.innerHTML = '<div class="empty-state">لا توجد بلاغات منشورة تطابق عوامل التصفية حالياً.</div>';
+    grid.innerHTML =
+      '<div class="empty-state"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M5 4h14v16l-7-3.5L5 20V4Z"/></svg><span>مفيش بلاغات تطابق التصفية دي.</span></div>';
     return;
   }
   grid.innerHTML = reports
@@ -286,13 +298,13 @@ function applyFilters() {
   renderMarkers(filtered);
 }
 function updateStats(reports) {
-  $("#statTotal").textContent = reports.length.toLocaleString("ar-EG");
+  $("#statTotal").textContent = reports.length.toLocaleString("ar-EG-u-nu-latn");
   $("#statResolved").textContent = reports
     .filter((r) => r.status === "resolved")
-    .length.toLocaleString("ar-EG");
+    .length.toLocaleString("ar-EG-u-nu-latn");
   $("#statActive").textContent = reports
     .filter((r) => ["published", "in_progress"].includes(r.status))
-    .length.toLocaleString("ar-EG");
+    .length.toLocaleString("ar-EG-u-nu-latn");
 }
 // يجيب البلاغات المنشورة من view public_reports (إحداثيات مقرّبة).
 async function loadReports() {
@@ -336,13 +348,24 @@ async function refreshSession() {
   if (!client) return;
   const { data } = await client.auth.getSession();
   currentUser = data.session?.user || null;
-  document
-    .querySelectorAll("#loginBtn, #mobileLoginBtn")
-    .forEach((b) => (b.textContent = currentUser ? "حسابي" : "تسجيل الدخول"));
+  const accountTab = $("#mobileLoginBtn"),
+    accountLabel = $("#accountLabel");
+  if (accountTab && accountLabel) {
+    accountTab.classList.toggle("is-user", Boolean(currentUser));
+    accountTab.classList.toggle("is-guest", !currentUser && guestMode);
+    accountLabel.textContent = !currentUser && guestMode ? "زائر" : "حسابي";
+    accountTab.setAttribute(
+      "aria-label",
+      currentUser ? "حسابي" : guestMode ? "داخل كزائر — اضغط لعمل حساب" : "تسجيل الدخول",
+    );
+  }
   setIdentityBlocks();
+  if (!currentUser && !guestMode && !gateIsOpen()) showGate("signup");
+  if (currentUser || guestMode) hideGate();
   if (currentUser) {
     await loadNotifications();
     subscribeNotifications();
+    initPush();
   } else {
     notifications = [];
     renderNotifications();
@@ -372,10 +395,28 @@ async function signInWithGoogle() {
   if (btn) btn.disabled = true;
   setMessage(message, "جارٍ تحويلك إلى جوجل…");
   setFlash("google");
-  const { error } = await client.auth.signInWithOAuth({
+  const native = isNativeApp();
+  const { data, error } = await client.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: "select_account" } },
+    options: {
+      redirectTo: native ? NATIVE_CALLBACK : WEB_BASE,
+      skipBrowserRedirect: native,
+      queryParams: { prompt: "select_account" },
+    },
   });
+  if (!error && native && data?.url) {
+    try {
+      await window.Capacitor.Plugins.Browser.open({ url: data.url, presentationStyle: "popover" });
+      setMessage(message, "كمّل الدخول في المتصفح. لو مارجعكش للتطبيق، ارجع هنا وسجّل بالإيميل.");
+      if (btn) btn.disabled = false;
+      return;
+    } catch (browserError) {
+      console.error("NOQTA native browser failed:", browserError);
+      setMessage(message, "تعذر فتح صفحة جوجل. جرّب الدخول بالإيميل.", true);
+      if (btn) btn.disabled = false;
+      return;
+    }
+  }
   if (error) {
     console.error("NOQTA google sign-in failed:", error);
     takeFlash();
@@ -436,20 +477,329 @@ async function syncProfileFromProvider() {
     console.warn("NOQTA profile sync failed:", err);
   }
 }
-function openAuth() {
-  if (!requireClient()) return;
-  authMode = "login";
-  $("#authTitle").textContent = "تسجيل الدخول";
-  $("#authSubmit").textContent = "دخول";
-  $("#switchAuth").textContent = "ليس لديك حساب؟ أنشئ حساباً";
-  $("#authMessage").textContent = "";
-  $("#authMessage").classList.remove("is-error");
-  $("#authNameWrap")?.classList.add("hidden");
-  const googleBtn = $("#googleAuthBtn");
-  if (googleBtn) googleBtn.disabled = false;
-  showModal("#authModal");
+/* ---------------------- بوابة الدخول والزائر ---------------------- */
+
+function readGuestFlag() {
+  try {
+    return localStorage.getItem(GUEST_KEY) === "1";
+  } catch {
+    return false;
+  }
 }
-// تسجيل الدخول أو إنشاء حساب بالإيميل.
+
+function setGuestFlag(on) {
+  guestMode = Boolean(on);
+  try {
+    if (on) localStorage.setItem(GUEST_KEY, "1");
+    else localStorage.removeItem(GUEST_KEY);
+  } catch {
+    // التخزين مقفول (تصفح خاص): الزيارة هتفضل في الذاكرة بس.
+  }
+}
+
+function gateIsOpen() {
+  const gate = $("#authGate");
+  return Boolean(gate) && !gate.hidden;
+}
+
+// يبدّل بين ثلاث شاشات جوه البوابة: الدخول، طلب الاستعادة، تعيين كلمة مرور جديدة.
+function setGatePanel(panel) {
+  $("#gateForm").hidden = panel !== "auth";
+  $("#resetForm").hidden = panel !== "reset";
+  $("#newPassForm").hidden = panel !== "newpass";
+  const gate = $("#authGate");
+  if (gate) gate.scrollTop = 0;
+}
+
+function setGateMode(mode) {
+  gateMode = mode === "login" ? "login" : "signup";
+  const isSignup = gateMode === "signup";
+  $("#gateTabSignup")?.setAttribute("aria-selected", String(isSignup));
+  $("#gateTabLogin")?.setAttribute("aria-selected", String(!isSignup));
+  $("#gateTitle").textContent = isSignup ? "أنشئ حسابك في نقطة" : "أهلاً بيك تاني";
+  $("#gateSub").textContent = isSignup
+    ? "دقيقة واحدة، وتبقى قادر تتابع كل بلاغ كتبته من الاستلام لحد الحل."
+    : "سجّل دخولك عشان تتابع بلاغاتك وتوصلك تنبيهاتها.";
+  $("#authNameWrap").hidden = !isSignup;
+  $("#authSubmit").textContent = isSignup ? "إنشاء الحساب" : "دخول";
+  $("#forgotBtn").hidden = isSignup;
+  $("#authPassword").setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
+  $("#authPassword").value = "";
+  setMessage($("#authMessage"), "");
+  setGatePanel("auth");
+}
+
+// البوابة بتفتح أول حاجة في التطبيق، أو لما المستخدم يحاول يعمل حاجة محتاجة حساب.
+function showGate(mode = "signup") {
+  if (!client) {
+    toast("اربط Supabase أولاً من js/config.js ثم أعد تحميل الصفحة.");
+    return;
+  }
+  setGateMode(mode);
+  const gate = $("#authGate");
+  if (!gate) return;
+  gate.hidden = false;
+  document.body.classList.add("gate-open");
+  setTimeout(() => {
+    const target = mode === "login" ? $("#authEmail") : $("#authName");
+    if (target && !target.closest("[hidden]")) target.focus({ preventScroll: true });
+  }, 160);
+}
+
+function hideGate() {
+  const gate = $("#authGate");
+  if (!gate) return;
+  gate.hidden = true;
+  document.body.classList.remove("gate-open");
+}
+
+function openAuth() {
+  showGate("login");
+}
+
+function enterGuest() {
+  setGuestFlag(true);
+  hideGate();
+  toast("داخل كزائر. تقدر تبلّغ عادي، ولو عايز تتابع بلاغاتك اعمل حساب في أي وقت.");
+  refreshSession();
+}
+
+// يطلب لينك استعادة كلمة المرور من Supabase.
+async function requestPasswordReset() {
+  if (!requireClient()) return;
+  const email = $("#resetEmail").value.trim();
+  const message = $("#resetMessage");
+  if (!email) {
+    setMessage(message, "اكتب إيميلك الأول.", true);
+    return;
+  }
+  const btn = $("#resetSubmit");
+  btn.disabled = true;
+  setMessage(message, "بنبعت اللينك…");
+  try {
+    const { error } = await client.auth.resetPasswordForEmail(email, {
+      redirectTo: WEB_BASE + "pages/reset.html",
+    });
+    if (error) throw error;
+    setMessage(
+      message,
+      "لو الإيميل ده مسجل عندنا، هيوصلك لينك تعيّن بيه كلمة مرور جديدة خلال دقيقة. راجع الوارد والسبام.",
+    );
+  } catch (e) {
+    setMessage(message, explainAuthError(e?.message || ""), true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// يحفظ كلمة المرور الجديدة بعد ما المستخدم يفتح لينك الاستعادة.
+async function saveNewPassword() {
+  if (!requireClient()) return;
+  const first = $("#newPass1").value,
+    second = $("#newPass2").value,
+    message = $("#newPassMessage");
+  if (first.length < 6) {
+    setMessage(message, "كلمة المرور لازم 6 أحرف على الأقل.", true);
+    return;
+  }
+  if (first !== second) {
+    setMessage(message, "كلمتين المرور مش زي بعض.", true);
+    return;
+  }
+  const btn = $("#newPassSubmit");
+  btn.disabled = true;
+  try {
+    const { error } = await client.auth.updateUser({ password: first });
+    if (error) throw error;
+    setMessage(message, "تم تغيير كلمة المرور. جارٍ فتح التطبيق…");
+    setGuestFlag(false);
+    setTimeout(async () => {
+      hideGate();
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+      await refreshSession();
+    }, 900);
+  } catch (e) {
+    setMessage(message, explainAuthError(e?.message || ""), true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function isNativeApp() {
+  return Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+}
+
+// يقرا الرجوع من جوجل جوه تطبيق الأندرويد (noqta://auth-callback#access_token=...)
+async function handleNativeOAuthCallback(url) {
+  if (!url || url.indexOf("auth-callback") === -1) return false;
+  const raw = url.split("#")[1] || url.split("?")[1] || "";
+  const params = new URLSearchParams(raw);
+  const errorText = params.get("error_description") || params.get("error");
+  if (errorText) {
+    toast(explainAuthError(errorText));
+    return true;
+  }
+  // supabase-js بيستخدم PKCE افتراضياً، فالرجوع بيبقى ?code=... مش #access_token
+  const code = params.get("code");
+  if (code) {
+    const { error: codeError } = await client.auth.exchangeCodeForSession(code);
+    if (codeError) {
+      toast(explainAuthError(codeError.message));
+      return true;
+    }
+    setGuestFlag(false);
+    hideGate();
+    await refreshSession();
+    toast("تم تسجيل الدخول بجوجل");
+    return true;
+  }
+  const accessToken = params.get("access_token");
+  const refreshToken = params.get("refresh_token");
+  if (!accessToken || !refreshToken) return false;
+  const { error } = await client.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+  if (error) {
+    toast(explainAuthError(error.message));
+    return true;
+  }
+  setGuestFlag(false);
+  hideGate();
+  await refreshSession();
+  toast("تم تسجيل الدخول بجوجل");
+  return true;
+}
+
+/* ---------------------- إشعارات فورية (FCM) ---------------------- */
+let pushReady = false;
+async function initPush() {
+  const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications;
+  if (!P || !isNativeApp() || pushReady || !client || !currentUser) return;
+  pushReady = true;
+  try {
+    await P.createChannel({
+      id: "noqta_reports",
+      name: "بلاغات نقطة",
+      description: "تحديثات حالة البلاغات",
+      importance: 5,
+      visibility: 1,
+      vibration: true,
+    });
+    let perm = await P.checkPermissions();
+    if (perm.receive !== "granted") perm = await P.requestPermissions();
+    if (perm.receive !== "granted") {
+      pushReady = false;
+      return;
+    }
+    P.addListener("registration", async (t) => {
+      const value = t && t.value;
+      if (!value || !client || !currentUser) return;
+      const row = {
+        user_id: currentUser.id,
+        token: value,
+        platform: "android",
+        device_info: (navigator.userAgent || "").slice(0, 120),
+        last_seen_at: new Date().toISOString(),
+      };
+      const { error } = await client.from("device_tokens").upsert(row, { onConflict: "token" });
+      if (error) console.warn("NOQTA push token save failed:", error.message);
+    });
+    P.addListener("registrationError", (e) => console.warn("NOQTA push registration error:", e));
+    P.addListener("pushNotificationActionPerformed", (ev) => {
+      const rid = ev?.notification?.data?.report_id;
+      if (rid) location.href = "index.html#report-" + encodeURIComponent(rid);
+    });
+    await P.register();
+  } catch (e) {
+    pushReady = false;
+    console.warn("NOQTA push init skipped:", e && e.message);
+  }
+}
+
+/* ---------------------- إحساس التطبيق الأصلي ---------------------- */
+
+const RIPPLE_TARGETS = ".btn, .icon-btn, .tab-item, .text-btn, .gate-tab, .account-chip, .report-card, .info-link";
+
+function haptic(kind = "light") {
+  const plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
+  if (!plugin) return;
+  try {
+    if (kind === "success") plugin.notification({ type: "SUCCESS" });
+    else plugin.impact({ style: "LIGHT" });
+  } catch (e) {
+    // الجهاز مش بيدعم الهابتكس: نتجاهل بهدوء.
+  }
+}
+
+// موجة ضغط (ripple) على أي عنصر قابل للضغط + هابتكس خفيفة.
+function initRipple() {
+  document.addEventListener(
+    "pointerdown",
+    (event) => {
+      const el = event.target.closest(RIPPLE_TARGETS);
+      if (!el || el.disabled) return;
+      el.classList.add("ripple-host");
+      const rect = el.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) || 40;
+      const ink = document.createElement("span");
+      ink.className = "ripple-ink";
+      ink.style.width = ink.style.height = size + "px";
+      ink.style.left = event.clientX - rect.left - size / 2 + "px";
+      ink.style.top = event.clientY - rect.top - size / 2 + "px";
+      el.appendChild(ink);
+      setTimeout(() => ink.remove(), 620);
+      haptic("light");
+    },
+    { passive: true },
+  );
+}
+
+function initOffline() {
+  const bar = $("#offlineBar");
+  if (!bar) return;
+  const sync = () => bar.classList.toggle("hidden", navigator.onLine);
+  window.addEventListener("online", sync);
+  window.addEventListener("offline", sync);
+  sync();
+}
+
+function initGate() {
+  $("#gateTabSignup")?.addEventListener("click", () => setGateMode("signup"));
+  $("#gateTabLogin")?.addEventListener("click", () => setGateMode("login"));
+  $("#forgotBtn")?.addEventListener("click", () => {
+    $("#resetEmail").value = $("#authEmail").value.trim();
+    setMessage($("#resetMessage"), "");
+    setGatePanel("reset");
+    $("#resetEmail").focus({ preventScroll: true });
+  });
+  $("#resetBack")?.addEventListener("click", () => {
+    setGateMode("login");
+    setGatePanel("auth");
+  });
+  $("#resetSubmit")?.addEventListener("click", requestPasswordReset);
+  $("#resetEmail")?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      requestPasswordReset();
+    }
+  });
+  $("#newPassSubmit")?.addEventListener("click", saveNewPassword);
+  $("#guestBtn")?.addEventListener("click", enterGuest);
+  if (isNativeApp()) {
+    document.body.classList.add("is-native");
+    const appPlugin = window.Capacitor.Plugins?.App;
+    appPlugin?.addListener("appUrlOpen", async (event) => {
+      const handled = await handleNativeOAuthCallback(event.url);
+      if (handled) {
+        // نقفل تاب المتصفح اللي فتح صفحة جوجل بعد ما رجعنا للتطبيق.
+        try {
+          await window.Capacitor.Plugins?.Browser?.close();
+        } catch (e) {
+          // مفيش تاب مفتوح: نتجاهل.
+        }
+      }
+    });
+  }
+}
+// تسجيل الدخول أو إنشاء حساب بالإيميل من بوابة الدخول.
 async function handleAuth() {
   if (!requireClient()) return;
   const email = $("#authEmail").value.trim(),
@@ -460,7 +810,7 @@ async function handleAuth() {
     return;
   }
   const displayName = ($("#authName")?.value || "").trim();
-  if (authMode === "signup" && displayName.length < 2) {
+  if (gateMode === "signup" && displayName.length < 2) {
     setMessage(message, "اكتب اسمك (حرفين على الأقل) عشان يظهر جنب بلاغاتك.", true);
     return;
   }
@@ -468,7 +818,7 @@ async function handleAuth() {
   btn.disabled = true;
   try {
     let result;
-    if (authMode === "login") {
+    if (gateMode === "login") {
       result = await client.auth.signInWithPassword({ email, password });
     } else {
       result = await client.auth.signUp({
@@ -476,7 +826,7 @@ async function handleAuth() {
         password,
         options: {
           data: { display_name: displayName },
-          emailRedirectTo: location.origin + location.pathname,
+          emailRedirectTo: WEB_BASE,
         },
       });
       const identities = result.data?.user?.identities;
@@ -484,20 +834,19 @@ async function handleAuth() {
         throw new Error("email already registered");
     }
     if (result.error) throw result.error;
-    if (authMode === "signup" && !result.data.session) {
-      setFlash("signup");
-      setMessage(
-        message,
-        "تم إنشاء حسابك بنجاح. افتح بريدك واضغط على لينك التأكيد أولاً، وبعدها ارجع سجّل الدخول.",
-      );
-      toast("تم إنشاء الحساب. أكّد الإيميل من بريدك قبل تسجيل الدخول.");
-    } else {
-      currentUser = result.data.user;
-      closeModal("#authModal");
-      toast("تم تسجيل الدخول بنجاح");
-      takeFlash();
-      await refreshSession();
+    if (gateMode === "signup" && !result.data.session) {
+      setGateMode("login");
+      $("#authEmail").value = email;
+      setMessage($("#authMessage"), "تم إنشاء حسابك. بعتنالك لينك تأكيد على " + email + "، افتحه وبعدها ادخل بكلمة المرور.");
+      toast("تم إنشاء الحساب. أكّد الإيميل من بريدك.");
+      return;
     }
+    currentUser = result.data.user;
+    setGuestFlag(false);
+    hideGate();
+    toast(gateMode === "signup" ? "تم إنشاء حسابك وتسجيل الدخول" : "تم تسجيل الدخول");
+    takeFlash();
+    await refreshSession();
   } catch (e) {
     console.error("NOQTA auth failed:", e);
     setMessage(message, explainAuthError(e?.message || ""), true);
@@ -612,7 +961,13 @@ async function submitReport(event) {
     $("#reportForm").reset();
     hideDuplicateWarning();
     formOpenedAt = 0;
-    setMessage(message, "تم استلام البلاغ وإرساله للمراجعة.");
+    haptic("success");
+    setMessage(
+      message,
+      currentUser
+        ? "تم استلام البلاغ وإرساله للمراجعة."
+        : "تم استلام البلاغ وإرساله للمراجعة. لو عايز تتابعه وتوصلك تحديثاته، اعمل حساب في أي وقت.",
+    );
     toast("تم إرسال البلاغ للمراجعة بنجاح");
     setTimeout(() => closeModal("#reportModal"), 1100);
   } catch (e) {
@@ -631,25 +986,37 @@ function openReport() {
   formOpenedAt = Date.now();
   showModal("#reportModal");
 }
-// قائمة الموبايل: تفتح بالزر، وتتقفل بالضغط على لينك أو Esc أو الضغط بره القائمة.
-function initMobileNav() {
-  const nav = $("#mobileNav"),
-    btn = $("#mobileMenuBtn");
-  const setOpen = (open) => {
-    nav.classList.toggle("hidden", !open);
-    btn.setAttribute("aria-expanded", String(open));
-    btn.setAttribute("aria-label", open ? "إغلاق القائمة" : "فتح القائمة");
-  };
-  btn.addEventListener("click", () => setOpen(nav.classList.contains("hidden")));
-  nav.querySelectorAll("a, button").forEach((el) => el.addEventListener("click", () => setOpen(false)));
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") setOpen(false);
+// التاب بار السفلي: تنقل سريع بين الخريطة والبلاغات على الموبايل.
+function setActiveTab(selector) {
+  document.querySelectorAll(".tab-item").forEach((el) => el.classList.toggle("active", el.matches(selector)));
+}
+
+function initTabbar() {
+  $("#tabMap")?.addEventListener("click", () => {
+    setActiveTab("#tabMap");
+    document.getElementById("map-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
-  document.addEventListener("click", (e) => {
-    if (!nav.classList.contains("hidden") && !nav.contains(e.target) && !btn.contains(e.target))
-      setOpen(false);
+  $("#tabReports")?.addEventListener("click", () => {
+    setActiveTab("#tabReports");
+    document.getElementById("reports-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  if (!("IntersectionObserver" in window)) return;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        if (entry.target.id === "map-section") setActiveTab("#tabMap");
+        if (entry.target.id === "reports-section") setActiveTab("#tabReports");
+      });
+    },
+    { rootMargin: "-45% 0px -50% 0px" },
+  );
+  ["map-section", "reports-section"].forEach((id) => {
+    const section = document.getElementById(id);
+    if (section) observer.observe(section);
   });
 }
+
 function initEvents() {
   ["#reportTopBtn", "#heroReportBtn", "#mapReportBtn", "#bannerReportBtn", "#mobileReportBtn"].forEach((s) =>
     $(s)?.addEventListener("click", openReport),
@@ -660,17 +1027,12 @@ function initEvents() {
       else openAuth();
     }),
   );
-  $("#authSubmit").addEventListener("click", handleAuth);
-  $("#googleAuthBtn")?.addEventListener("click", signInWithGoogle);
-  $("#switchAuth").addEventListener("click", () => {
-    authMode = authMode === "login" ? "signup" : "login";
-    const isSignup = authMode === "signup";
-    $("#authTitle").textContent = isSignup ? "إنشاء حساب" : "تسجيل الدخول";
-    $("#authSubmit").textContent = isSignup ? "إنشاء الحساب" : "دخول";
-    $("#switchAuth").textContent = isSignup ? "لديك حساب بالفعل؟ سجّل الدخول" : "ليس لديك حساب؟ أنشئ حساباً";
-    $("#authNameWrap")?.classList.toggle("hidden", !isSignup);
-    $("#authMessage").textContent = "";
+  $("#gateForm")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    handleAuth();
   });
+  $("#googleAuthBtn")?.addEventListener("click", signInWithGoogle);
+  initGate();
   $("#reportForm").addEventListener("submit", submitReport);
   $("#closeReport").addEventListener("click", () => closeModal("#reportModal"));
   $("#categoryFilter").addEventListener("change", applyFilters);
@@ -680,7 +1042,7 @@ function initEvents() {
     $("#statusFilter").value = "";
     applyFilters();
   });
-  initMobileNav();
+  initTabbar();
   $$(".modal").forEach((d) =>
     d.addEventListener("click", (e) => {
       if (e.target === d) d.close();
@@ -706,10 +1068,7 @@ function initEvents() {
     event.stopPropagation();
     toggleBell();
   });
-  $("#mobileBellBtn").addEventListener("click", () => {
-    $("#mobileNav").classList.add("hidden");
-    toggleBell(true);
-  });
+  $("#mobileBellBtn")?.addEventListener("click", () => toggleBell(true));
   $("#bellMarkRead").addEventListener("click", markNotificationsRead);
   document.addEventListener("click", (event) => {
     if (
@@ -1019,7 +1378,7 @@ function subscribeNotifications() {
 /* --------------------------- تثبيت التطبيق --------------------------- */
 
 function showInstallButtons(show) {
-  ["#installBtn", "#mobileInstallBtn"].forEach((selector) => {
+  ["#installBtn", "#installBtn2", "#mobileInstallBtn"].forEach((selector) => {
     const el = $(selector);
     if (el) el.classList.toggle("hidden", !show);
   });
@@ -1053,6 +1412,7 @@ function initInstall() {
     toast(isIos ? "اضغط زر المشاركة في سفاري ثم «إضافة إلى الشاشة الرئيسية»." : "التثبيت مش متاح من المتصفح ده دلوقتي.");
   };
   $("#installBtn")?.addEventListener("click", run);
+  $("#installBtn2")?.addEventListener("click", run);
   $("#mobileInstallBtn")?.addEventListener("click", run);
 }
 
@@ -1076,15 +1436,28 @@ async function downscaleImage(file, maxSide = 1280) {
 async function boot() {
   initTheme();
   initContact();
+  guestMode = readGuestFlag();
   $("#year").textContent = new Date().getFullYear();
   initEvents();
+  initRipple();
+  initOffline();
   initMap();
   const redirectError = takeAuthRedirectError();
+  const recoveryInUrl = /(^|[#&])type=recovery/.test(location.hash);
   if (!client) {
     await loadReports();
+    document.body.classList.remove("booting");
+    hideGate();
     return;
   }
   await refreshSession();
+  if (recoveryInUrl) {
+    showGate("login");
+    setGatePanel("newpass");
+  } else if (!currentUser && !guestMode) {
+    showGate("signup");
+  }
+  document.body.classList.remove("booting");
   const flash = takeFlash();
   if (flash && currentUser && !redirectError)
     toast(flash === "google" ? "تم تسجيل الدخول بجوجل بنجاح" : "تم تأكيد الإيميل وتسجيل الدخول بنجاح");
@@ -1094,11 +1467,17 @@ async function boot() {
   }
   await loadReports();
   subscribeRealtime();
-  client.auth.onAuthStateChange(() => {
+  client.auth.onAuthStateChange((event) => {
+    if (event === "PASSWORD_RECOVERY") {
+      showGate("login");
+      setGatePanel("newpass");
+      setMessage($("#newPassMessage"), "اكتب كلمة المرور الجديدة لحسابك.");
+      return;
+    }
     queueMicrotask(() => refreshSession());
   });
 }
-if ("serviceWorker" in navigator && location.protocol !== "file:") {
+if ("serviceWorker" in navigator && location.protocol !== "file:" && !isNativeApp()) {
   navigator.serviceWorker
     .register("./service-worker.js")
     .catch((err) => console.warn("SW registration failed", err));

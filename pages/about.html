@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <script src="../js/theme.js?v=20261211b"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0e11">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="عن تطبيق نقطة: الإصدار، المطوّر، والتواصل.">
+  <title>عن التطبيق | نقطة</title>
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=20261211b">
+  <link rel="stylesheet" href="../css/app.css?v=20261211b">
+  <link rel="stylesheet" href="../css/info.css?v=20261211b">
+</head>
+<body class="app">
+  <header class="site-header">
+    <a class="brand" href="../index.html" aria-label="رجوع إلى نقطة"><img src="../assets/mark.svg" alt="" width="30" height="30"><span>نقطة</span></a>
+    <a class="btn btn-ghost back-link" href="../index.html">→ رجوع</a>
+  </header>
+
+  <main class="wrap info-wrap" id="main">
+    <section class="info-hero">
+      <img class="info-mark" src="../assets/mark.svg" alt="شعار نقطة" width="72" height="72">
+      <h1>نقطة</h1>
+      <p class="info-tag">منصة مجتمعية لرصد مشكلات الأحياء في الدقهلية ومتابعتها.</p>
+      <span class="info-version" id="versionChip">الإصدار 1.0.0</span>
+    </section>
+
+    <section class="info-block">
+      <h2 class="marker">عن التطبيق</h2>
+      <p>
+        نقطة مساحة مجتمعية مستقلة، بتخلي سكان المنطقة يبلّغوا عن مشكلة في الشارع بصورة وموقع،
+        ويتابعوا البلاغ من الاستلام لحد الحل على خريطة واحدة. التطبيق مش جهة حكومية ومش بيضمن
+        معالجة البلاغات، بس بيحوّل ملاحظات الناس لبيانات واضحة يقدر الكل يشوفها.
+      </p>
+    </section>
+
+    <section class="info-block">
+      <h2 class="marker">بيانات التطبيق</h2>
+      <dl class="info-list">
+        <div class="info-row"><dt>الإصدار</dt><dd id="versionRow">1.0.0</dd></div>
+        <div class="info-row"><dt>المطوّر</dt><dd>عزمي إيهاب</dd></div>
+        <div class="info-row"><dt>حقوق النشر</dt><dd>© <span id="year">2026</span> عزمي إيهاب</dd></div>
+        <div class="info-row"><dt>الموقع</dt><dd><a href="https://azmyehab21.github.io/NOQTA/" target="_blank" rel="noopener">azmyehab21.github.io/NOQTA</a></dd></div>
+        <div class="info-row"><dt>البريد الإلكتروني</dt><dd><a href="mailto:azmyehab610@gmail.com">azmyehab610@gmail.com</a></dd></div>
+      </dl>
+    </section>
+
+    <section class="info-block">
+      <h2 class="marker">نقطة في أرقام</h2>
+      <div class="info-stats">
+        <div><strong id="stTotal">—</strong><small>بلاغ منشور</small></div>
+        <div><strong id="stResolved">—</strong><small>تم حله</small></div>
+        <div><strong id="stActive">—</strong><small>قيد المتابعة</small></div>
+      </div>
+      <p class="tiny muted">الأرقام دي من البلاغات المنشورة على الخريطة، وبتتحدّث مع كل بلاغ جديد.</p>
+    </section>
+
+    <section class="info-block">
+      <h2 class="marker">قانوني</h2>
+      <div class="info-links">
+        <a class="info-link" href="privacy.html"><span>سياسة الخصوصية</span><span aria-hidden="true">←</span></a>
+        <a class="info-link" href="terms.html"><span>الشروط والأحكام</span><span aria-hidden="true">←</span></a>
+      </div>
+    </section>
+
+    <p class="info-foot">صُنع في مصر · <span id="year2">2026</span></p>
+  </main>
+
+  <script type="module">
+    import { APP_VERSION } from "../js/config.js";
+    import { createSupabaseClient } from "../js/shared.js";
+
+    const client = createSupabaseClient();
+    const num = (n) => Number(n).toLocaleString("ar-EG-u-nu-latn");
+    async function loadStats() {
+      if (!client) return;
+      const { data } = await client.from("public_reports").select("status");
+      const rows = data || [];
+      document.getElementById("stTotal").textContent = num(rows.length);
+      document.getElementById("stResolved").textContent = num(rows.filter((r) => r.status === "resolved").length);
+      document.getElementById("stActive").textContent = num(
+        rows.filter((r) => ["published", "in_progress"].includes(r.status)).length,
+      );
+    }
+    loadStats();
+    const version = APP_VERSION || "1.0.0";
+    document.getElementById("versionChip").textContent = "الإصدار " + version;
+    document.getElementById("versionRow").textContent = version;
+    const year = String(new Date().getFullYear());
+    document.getElementById("year").textContent = year;
+    document.getElementById("year2").textContent = year;
+  </script>
+</body>
+</html>

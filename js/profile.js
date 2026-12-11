@@ -59,17 +59,20 @@ async function loadProfile() {
   const meta = user.user_metadata || {};
   let res = await client
     .from("profiles")
-    .select("display_name,avatar_url,phone")
+    .select("display_name,avatar_url,phone,role")
     .eq("id", user.id)
     .maybeSingle();
   if (res.error) {
     // phone column not created yet (migration-profile-phone.sql not run)
     phoneSupported = false;
-    res = await client.from("profiles").select("display_name,avatar_url").eq("id", user.id).maybeSingle();
+    res = await client.from("profiles").select("display_name,avatar_url,role").eq("id", user.id).maybeSingle();
     $("#profilePhoneInput").disabled = true;
     $("#profilePhoneHint").textContent = "خانة التليفون لسه مش مفعّلة. شغّل ملف SQL الخاص بها من Supabase.";
   }
   profile = res.data || {};
+  // مدخل الإدارة بيظهر للأدمن/المشرف بس
+  const staff = ["admin", "moderator"].includes(profile.role);
+  $("#adminEntry")?.classList.toggle("hidden", !staff);
   $("#profilePhoneInput").value = profile.phone || "";
   const name = profile.display_name || meta.full_name || meta.name || (user.email || "").split("@")[0];
   const avatar = profile.avatar_url || meta.avatar_url || meta.picture || "";
@@ -94,6 +97,8 @@ async function loadMyReports() {
     box.innerHTML = '<div class="empty-state">تعذر تحميل بلاغاتك الآن. حاول مرة تانية.</div>';
     return;
   }
+  const countEl = $("#profileReportCount");
+  if (countEl) countEl.textContent = Number(data.length).toLocaleString("ar-EG-u-nu-latn");
   if (!data.length) {
     box.innerHTML = '<div class="empty-state">لسه ما بعتّش أي بلاغ.</div>';
     return;

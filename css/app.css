@@ -1,0 +1,2397 @@
+/* =====================================================================
+   نقطة — NOQTA · طبقة التصميم الخاصة بالتطبيق (app shell + auth gate)
+   تُحمَّل بعد style.css، وكل قواعدها محصورة داخل body.app
+   ===================================================================== */
+
+body.app {
+  /* --- الألوان: حبر وورق وإشارة --- */
+  --bg: #0a0e11;
+  --bg-soft: #0e1418;
+  --surface: #121a1f;
+  --surface-2: #162026;
+  --line: #24313a;
+  --line-soft: #1a242b;
+  --text: #ece8e0;
+  --muted: #8e9ba3;
+  --accent: #e1543a;
+  --accent-strong: #c8431f;
+  --on-accent: #fff6f2;
+  --amber: #e3a33c;
+  --ok: #46a57e;
+  --info: #6e93c4;
+  --shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+  --r: 6px;
+  --r-sm: 3px;
+  --font-ui: "IBM Plex Sans Arabic", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Almarai", "IBM Plex Sans Arabic", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+  --header-h: 62px;
+  --tabbar-h: 62px;
+
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html[data-theme="light"] body.app {
+  --bg: #f1ece2;
+  --bg-soft: #eae4d8;
+  --surface: #fcfaf5;
+  --surface-2: #f5f0e6;
+  --line: #d8cfc0;
+  --line-soft: #e4dccf;
+  --text: #131719;
+  --muted: #6b7378;
+  --accent: #c8461f;
+  --accent-strong: #a83a19;
+  --on-accent: #fff6f2;
+  --amber: #a8761b;
+  --ok: #2f7d5d;
+  --info: #3f6b9e;
+  --shadow: 0 16px 40px rgba(38, 30, 18, 0.12);
+}
+
+body.app :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+body.app a {
+  color: inherit;
+  text-decoration: none;
+}
+
+body.app h1,
+body.app h2,
+body.app h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
+  margin: 0;
+}
+
+body.app p {
+  margin: 0;
+}
+
+body.app .wrap {
+  width: min(1180px, calc(100% - 40px));
+  margin-inline: auto;
+}
+
+body.app .muted {
+  color: var(--muted);
+}
+
+body.app .tiny {
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+/* علامة صغيرة بأسلوب المونو تُستخدم كعنوان قسم */
+body.app .marker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: normal;
+  color: var(--muted);
+}
+
+body.app .marker::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 1px;
+}
+
+/* ============================ الهيدر ============================ */
+
+body.app .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 max(calc((100vw - 1180px) / 2), 20px);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border-bottom: 1px solid var(--line);
+}
+
+body.app .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  color: var(--text);
+}
+
+body.app .brand img {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  filter: none;
+  flex: none;
+}
+
+body.app .brand small {
+  display: none;
+}
+
+body.app .desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: 14px;
+}
+
+body.app .nav-link {
+  position: relative;
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: color 0.16s ease, background 0.16s ease;
+}
+
+body.app .nav-link:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+body.app .nav-link.active {
+  color: var(--text);
+}
+
+body.app .nav-link.active::after {
+  content: "";
+  position: absolute;
+  inset-inline: 12px;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+}
+
+body.app .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+body.app .icon-btn {
+  width: 38px;
+  height: 38px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+body.app .icon-btn:hover {
+  border-color: var(--muted);
+  background: var(--surface-2);
+}
+
+body.app .bell-btn {
+  position: relative;
+}
+
+body.app .bell-count {
+  position: absolute;
+  top: -6px;
+  inset-inline-end: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/* شارة الحساب / الزائر */
+body.app .account-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+body.app .account-chip .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+body.app .account-chip.is-guest .dot {
+  background: var(--amber);
+}
+
+body.app .account-chip.is-user .dot {
+  background: var(--ok);
+}
+
+/* ============================ الأزرار ============================ */
+
+body.app .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+body.app .btn:hover {
+  transform: none;
+  background: var(--surface-2);
+  border-color: var(--muted);
+}
+
+body.app .btn:active {
+  transform: translateY(1px);
+}
+
+body.app .btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+body.app .btn-primary:hover {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--on-accent);
+}
+
+body.app .btn-secondary {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+body.app .btn-ghost {
+  border-color: transparent;
+  color: var(--muted);
+}
+
+body.app .btn-ghost:hover {
+  color: var(--text);
+  border-color: var(--line);
+}
+
+body.app .btn-light {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+
+body.app .btn-light:hover {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+  opacity: 0.9;
+}
+
+body.app .btn-quiet {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--text);
+}
+
+body.app .btn-large {
+  height: 48px;
+  padding: 0 22px;
+  font-size: 15.5px;
+}
+
+body.app .btn.full-width,
+body.app .full-width {
+  width: 100%;
+}
+
+body.app .btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+body.app .text-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+
+body.app .text-btn:hover {
+  color: var(--text);
+  text-decoration-color: var(--muted);
+}
+
+body.app .text-link {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* ============================ الحقول ============================ */
+
+body.app .field-label {
+  display: block;
+  margin: 16px 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: normal;
+}
+
+body.app .field {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--bg-soft);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+body.app .field::placeholder {
+  color: color-mix(in srgb, var(--muted) 70%, transparent);
+}
+
+body.app .field:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+body.app select.field {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(14px) calc(50% - 2px), calc(19px) calc(50% - 2px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-inline-end: 34px;
+}
+
+body.app .field.textarea {
+  height: auto;
+  min-height: 120px;
+  padding: 12px 14px;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+body.app .file-field {
+  height: auto;
+  padding: 10px 12px;
+  font-size: 13.5px;
+}
+
+body.app .form-message {
+  min-height: 20px;
+  margin-top: 12px;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+body.app .honeypot {
+  position: absolute;
+  inset-inline-start: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+body.app .location-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* ============================ شريط النبض ============================ */
+
+body.app .pulse {
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-soft);
+}
+
+body.app .pulse-inner {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  padding: 22px 0;
+}
+
+body.app .pulse-cell {
+  padding-inline: 22px;
+  border-inline-start: 1px solid var(--line);
+}
+
+body.app .pulse-cell:first-child {
+  border-inline-start: 0;
+  padding-inline-start: 0;
+}
+
+body.app .pulse-cell strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+body.app .pulse-cell strong.is-text {
+  font-size: 19px;
+  line-height: 1.6;
+}
+
+body.app .pulse-cell small {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: normal;
+  color: var(--muted);
+}
+
+/* ============================ أقسام ============================ */
+
+body.app .section {
+  padding: 44px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+body.app .section:last-of-type {
+  border-bottom: 0;
+}
+
+body.app .section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+body.app .section-heading h2 {
+  margin-top: 6px;
+  font-size: clamp(23px, 2.4vw, 30px);
+}
+
+body.app .section-heading p {
+  margin-top: 4px;
+  max-width: 52ch;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ============================ الخريطة ============================ */
+
+body.app .map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 16px;
+  align-items: stretch;
+}
+
+body.app .map-panel {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+body.app #liveMap {
+  height: 520px;
+  width: 100%;
+  background: var(--surface-2);
+  z-index: 1;
+}
+
+/* الليجند شريط ثابت تحت الخريطة جوه الكارت — مش عايم فوق المحتوى */
+body.app .map-legend {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  padding: 10px 12px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--muted);
+  backdrop-filter: none;
+}
+
+body.app .legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 5px;
+  border-radius: 50%;
+  background: var(--info);
+}
+
+body.app .legend-dot.amber {
+  background: var(--amber);
+}
+
+body.app .legend-dot.green {
+  background: var(--ok);
+}
+
+body.app .legend-dot.blue {
+  background: var(--info);
+}
+
+body.app .map-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+
+body.app .filter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+body.app .sidebar-tip {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-sm);
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+body.app .sidebar-tip span {
+  color: var(--accent);
+}
+
+body.app .map-sidebar .btn-primary {
+  margin-top: auto;
+}
+
+/* تنسيق عناصر Leaflet لتنسجم مع الواجهة */
+body.app .leaflet-container {
+  font-family: var(--font-ui);
+}
+
+body.app .leaflet-popup-content-wrapper {
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+body.app .leaflet-popup-tip {
+  background: var(--surface);
+}
+
+body.app .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--surface) 85%, transparent) !important;
+  color: var(--muted) !important;
+  font-size: 10px !important;
+}
+
+body.app .leaflet-control-attribution a {
+  color: var(--muted) !important;
+}
+
+/* ============================ كروت البلاغات ============================ */
+
+body.app .reports-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+body.app .report-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: none;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+body.app .report-card:hover {
+  transform: none;
+  border-color: var(--muted);
+  background: var(--surface-2);
+}
+
+body.app .report-image {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 22px;
+  overflow: hidden;
+}
+
+body.app .report-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+body.app .report-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px 16px;
+}
+
+body.app .report-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+body.app .tag,
+body.app .status-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: normal;
+  color: var(--muted);
+  background: transparent;
+  white-space: nowrap;
+}
+
+body.app .status-tag {
+  border-color: color-mix(in srgb, var(--info) 45%, var(--line));
+  color: var(--info);
+}
+
+body.app .status-tag.resolved {
+  border-color: color-mix(in srgb, var(--ok) 45%, var(--line));
+  color: var(--ok);
+}
+
+body.app .report-card h3 {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+body.app .report-content p {
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+body.app .report-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: normal;
+  color: var(--muted);
+}
+
+body.app .report-foot .votes {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+body.app .empty-state {
+  grid-column: 1 / -1;
+  padding: 34px 20px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r);
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ============================ عن نقطة ============================ */
+
+body.app .about-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 32px;
+  align-items: center;
+}
+
+body.app .about-block h2 {
+  margin: 8px 0 12px;
+  font-size: clamp(24px, 2.6vw, 34px);
+}
+
+body.app .about-block p {
+  max-width: 56ch;
+  font-size: 14.5px;
+  color: var(--muted);
+}
+
+body.app .about-mark {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  max-height: 300px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background:
+    radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0) 0 0 / 14px 14px,
+    var(--surface);
+  font-family: var(--font-display);
+  font-size: clamp(40px, 6vw, 72px);
+  font-weight: 700;
+  color: var(--text);
+}
+
+body.app .about-mark span {
+  color: var(--accent);
+}
+
+/* ============================ الفوتر ============================ */
+
+body.app .site-footer {
+  padding: 30px 0 40px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-soft);
+}
+
+body.app .footer-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+  width: min(1180px, calc(100% - 40px));
+  margin-inline: auto;
+}
+
+body.app .footer-main > p {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+body.app .footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-inline-start: auto;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+body.app .footer-links a:hover {
+  color: var(--text);
+}
+
+body.app .footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  width: min(1180px, calc(100% - 40px));
+  margin: 20px auto 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: normal;
+  color: var(--muted);
+}
+
+/* ============================ التاب بار (الموبايل) ============================ */
+
+body.app .tabbar {
+  display: none;
+}
+
+/* ============================ النوافذ ============================ */
+
+body.app .modal {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  max-width: 100vw;
+  max-height: 100dvh;
+  color: var(--text);
+}
+
+body.app .modal::backdrop {
+  background: rgba(5, 8, 10, 0.72);
+  backdrop-filter: blur(3px);
+}
+
+body.app .modal-card {
+  position: relative;
+  width: min(520px, calc(100vw - 28px));
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  padding: 26px 26px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+body.app .modal-wide .modal-card {
+  width: min(640px, calc(100vw - 28px));
+}
+
+body.app .modal-card h2 {
+  margin: 4px 0 6px;
+  font-size: 22px;
+}
+
+body.app .modal-close {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+body.app .modal-close:hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+body.app .eyebrow {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: normal;
+  color: var(--accent);
+}
+
+body.app .detail-photo {
+  margin: 14px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+}
+
+body.app .detail-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+body.app .detail-description {
+  margin-top: 10px;
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--text);
+}
+
+body.app .detail-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+body.app .detail-subtitle {
+  margin: 22px 0 10px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+body.app .timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-inline-start: 1px solid var(--line);
+}
+
+body.app .timeline li {
+  position: relative;
+  padding: 0 16px 14px;
+  font-size: 13.5px;
+}
+
+body.app .timeline li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -4px;
+  top: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+body.app .timeline li b {
+  font-weight: 600;
+}
+
+body.app .timeline li span {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+body.app .timeline li p {
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+body.app .timeline-empty {
+  padding-inline-start: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+body.app .timeline-empty::before {
+  display: none;
+}
+
+body.app .duplicate-box {
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--amber) 40%, var(--line));
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--amber) 8%, transparent);
+  font-size: 13.5px;
+}
+
+body.app .duplicate-box b {
+  display: block;
+  margin-bottom: 6px;
+}
+
+body.app .duplicate-box ul {
+  margin: 0 0 8px;
+  padding-inline-start: 18px;
+  color: var(--muted);
+}
+
+body.app .reporter-box {
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+
+body.app .reporter-box b {
+  display: block;
+  font-size: 14px;
+}
+
+body.app .reporter-box p {
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+/* ============================ التنبيهات ============================ */
+
+body.app .bell-panel {
+  position: fixed;
+  top: calc(var(--header-h) + 8px);
+  inset-inline-end: max(calc((100vw - 1180px) / 2), 20px);
+  z-index: 90;
+  width: min(340px, calc(100vw - 32px));
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+body.app .bell-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+}
+
+body.app .bell-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+body.app .bell-item {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+body.app .bell-item:last-child {
+  border-bottom: 0;
+}
+
+body.app .bell-item b {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+body.app .bell-item p {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+body.app .bell-item small {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+body.app .bell-item.is-unread b::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-start: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}
+
+body.app .bell-empty {
+  padding: 18px 14px;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ============================ التوست ============================ */
+
+body.app .toast {
+  position: fixed;
+  inset-inline: 0;
+  bottom: calc(var(--tabbar-h) + 18px);
+  z-index: 200;
+  width: fit-content;
+  max-width: calc(100vw - 32px);
+  margin-inline: auto;
+  padding: 11px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13.5px;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+body.app .toast.show {
+  opacity: 1;
+  transform: none;
+}
+
+/* ============================ بوابة الدخول ============================ */
+
+body.app .gate {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 500px;
+  background: var(--bg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+body.app .gate[hidden] {
+  display: none;
+}
+
+body.app .gate-visual {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 46px 48px;
+  border-inline-end: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0) 0 0 / 18px 18px,
+    var(--bg-soft);
+  overflow: hidden;
+}
+
+body.app .gate-visual::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: -120px;
+  bottom: -140px;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  filter: blur(60px);
+  pointer-events: none;
+}
+
+body.app .gate-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+body.app .gate-wordmark img {
+  width: 38px;
+  height: 38px;
+}
+
+body.app .gate-headline {
+  position: relative;
+  z-index: 1;
+  max-width: 22ch;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3.4vw, 46px);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+body.app .gate-headline em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+body.app .gate-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: normal;
+  color: var(--muted);
+}
+
+body.app .gate-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 34px 24px;
+  background: var(--bg);
+}
+
+body.app .gate-card {
+  width: 100%;
+  max-width: 380px;
+}
+
+body.app .gate-brand {
+  display: none;
+}
+
+body.app .gate-tabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 22px;
+}
+
+body.app .gate-tab {
+  position: relative;
+  padding: 0 0 12px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+body.app .gate-tab[aria-selected="true"] {
+  color: var(--text);
+}
+
+body.app .gate-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+}
+
+body.app .gate-card h1 {
+  margin-bottom: 6px;
+  font-size: 25px;
+}
+
+body.app .gate-card > form > p.gate-sub {
+  margin-bottom: 18px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+body.app .btn-google {
+  width: 100%;
+  height: 46px;
+  gap: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+}
+
+body.app .btn-google svg {
+  width: 18px;
+  height: 18px;
+}
+
+body.app .btn-google:hover {
+  background: var(--surface-2);
+  border-color: var(--muted);
+}
+
+body.app .auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 4px;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  letter-spacing: normal;
+  color: var(--muted);
+}
+
+body.app .auth-divider::before,
+body.app .auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+body.app .gate-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+body.app .gate-forgot {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+body.app .gate-forgot:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+body.app .gate-submit {
+  width: 100%;
+  height: 47px;
+  margin-top: 18px;
+  font-size: 15px;
+}
+
+body.app .gate-guest {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+body.app .gate-guest .btn {
+  width: 100%;
+  height: 44px;
+}
+
+body.app .gate-guest p {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+body.app .gate-legal {
+  margin-top: 20px;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--muted);
+  text-align: center;
+}
+
+body.app .gate-legal a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+
+body.app .gate-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+body.app .gate-back:hover {
+  color: var(--text);
+}
+
+body.app .is-error {
+  color: #ff9a86 !important;
+}
+
+html[data-theme="light"] body.app .is-error {
+  color: #b33218 !important;
+}
+
+/* ============================ استجابة الشاشات ============================ */
+
+@media (max-width: 1080px) {
+  body.app .reports-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body.app .gate {
+    grid-template-columns: minmax(0, 1fr) 440px;
+  }
+  body.app .gate-visual {
+    padding: 36px 32px;
+  }
+}
+
+@media (max-width: 900px) {
+  body.app {
+    --header-h: 56px;
+    font-size: 14.5px;
+  }
+
+  body.app .desktop-nav,
+  body.app .header-actions .btn-ghost,
+  body.app #installBtn,
+  body.app .header-cta {
+    display: none;
+  }
+
+  body.app .site-header {
+    padding: 0 14px;
+    gap: 10px;
+  }
+
+  body.app .header-actions {
+    gap: 6px;
+  }
+
+  body.app .header-actions {
+    gap: 6px;
+  }
+
+  body.app .header-actions .btn-primary {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 13.5px;
+  }
+
+  body.app .wrap,
+  body.app .footer-main,
+  body.app .footer-bottom {
+    width: calc(100% - 28px);
+  }
+
+  body.app .pulse-inner {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px 0;
+    padding: 16px 0;
+  }
+
+  body.app .pulse-cell {
+    padding-inline: 16px;
+  }
+
+  body.app .pulse-cell:nth-child(odd) {
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+
+  body.app .pulse-cell strong {
+    font-size: 24px;
+  }
+
+  body.app .pulse-cell strong.is-text {
+    font-size: 16px;
+  }
+
+  body.app .section {
+    padding: 30px 0;
+  }
+
+  body.app .section-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  body.app .map-layout {
+    grid-template-columns: 1fr;
+  }
+
+  body.app #liveMap {
+    height: 340px;
+  }
+
+  body.app .map-sidebar {
+    padding: 16px;
+  }
+
+  body.app .reports-grid {
+    grid-template-columns: 1fr;
+  }
+
+  body.app .about-block {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  body.app .about-mark {
+    max-height: 190px;
+    aspect-ratio: 16 / 9;
+  }
+
+  body.app .tabbar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 100;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    height: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.18);
+  }
+
+  body.app .tab-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  body.app .tab-item svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  body.app .tab-item.active {
+    color: var(--text);
+  }
+
+  body.app .tab-item.tab-cta {
+    color: var(--on-accent);
+  }
+
+  body.app .tab-item.tab-cta .tab-cta-inner {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 30px;
+    border-radius: 15px;
+    background: var(--accent);
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  body.app main {
+    padding-bottom: calc(var(--tabbar-h) + 16px);
+  }
+
+  body.app .bell-panel {
+    inset-inline: 14px;
+    width: auto;
+  }
+
+  body.app .toast {
+    bottom: calc(var(--tabbar-h) + 14px);
+  }
+
+  /* البوابة على الموبايل: عمود واحد */
+  body.app .gate {
+    display: block;
+    background: var(--bg);
+  }
+
+  body.app .gate-visual {
+    display: none;
+  }
+
+  body.app .gate-panel {
+    min-height: 100dvh;
+    align-items: flex-start;
+    padding: 26px 20px 40px;
+  }
+
+  body.app .gate-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 26px;
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 700;
+  }
+
+  body.app .gate-brand img {
+    width: 30px;
+    height: 30px;
+  }
+
+  body.app .gate-card {
+    max-width: 440px;
+    margin-inline: auto;
+  }
+
+  body.app .modal-card {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 92dvh;
+    border-radius: var(--r) var(--r) 0 0;
+    padding: 22px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body.app .modal {
+    margin: auto auto 0;
+  }
+}
+
+@media (max-width: 480px) {
+  body.app .gate-card h1 {
+    font-size: 22px;
+  }
+
+  body.app .gate-tabs {
+    gap: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.app * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================ حالات التشغيل ============================ */
+
+/* أثناء الإقلاع تظهر شاشة العلامة بس (سبلاش)، وباقي التطبيق مستخبي. */
+body.app.booting main,
+body.app.booting .site-header,
+body.app.booting .tabbar,
+body.app.booting .site-footer {
+  visibility: hidden;
+}
+
+body.app.booting .gate-panel {
+  opacity: 0;
+}
+
+body.app .gate-panel {
+  transition: opacity 0.28s ease;
+}
+
+body.app.gate-open {
+  overflow: hidden;
+}
+
+/* التطبيق الأصلي (أندرويد): edge-to-edge مع احترام المنطقة الآمنة */
+body.app.is-native {
+  --inset-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --inset-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+}
+
+body.app.is-native .site-header {
+  padding-top: var(--inset-top);
+  height: calc(var(--header-h) + var(--inset-top));
+}
+
+body.app.is-native .gate {
+  padding-top: var(--inset-top);
+  padding-bottom: var(--inset-bottom);
+}
+
+body.app.is-native .tabbar {
+  height: calc(var(--tabbar-h) + var(--inset-bottom));
+  padding-bottom: var(--inset-bottom);
+}
+
+body.app.is-native main {
+  padding-bottom: calc(var(--tabbar-h) + var(--inset-bottom) + 12px);
+}
+
+body.app.is-native .gate-panel {
+  padding-bottom: calc(40px + var(--inset-bottom));
+}
+
+/* ============================ تفاصيل إضافية ============================ */
+
+/* خطوات البوابة */
+body.app .gate-steps {
+  position: relative;
+  z-index: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 420px;
+  border-top: 1px solid var(--line);
+}
+
+body.app .gate-steps li {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--muted);
+}
+
+body.app .gate-steps b {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: normal;
+  color: var(--accent);
+}
+
+/* علامة «عن نقطة» */
+body.app .about-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 800;
+  color: var(--text);
+}
+
+body.app .about-mark img {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+}
+
+body.app .about-mark b {
+  font-weight: 800;
+}
+
+/* خريطة داكنة في الوضع الليلي */
+html[data-theme="dark"] body.app .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.92) saturate(0.65);
+}
+
+html[data-theme="dark"] body.app .leaflet-container {
+  background: var(--surface-2);
+}
+
+/* محاذاة أرقام شريط النبض */
+body.app .pulse-cell strong,
+body.app .pulse-cell small {
+  text-align: start;
+}
+
+/* ============================ لوحة الأرقام ============================ */
+
+body.app .stats-panel {
+  padding: 6px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+
+body.app .bar-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 14px;
+}
+
+body.app .bar-row:last-child {
+  border-bottom: 0;
+}
+
+body.app .bar-label {
+  flex: 0 0 150px;
+  color: var(--text);
+}
+
+body.app .bar-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+body.app .bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+body.app .bar-value {
+  min-width: 30px;
+  text-align: end;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+body.app .stats-empty {
+  padding: 24px 0;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+@media (max-width: 650px) {
+  body.app .bar-label {
+    flex: 0 0 92px;
+    font-size: 13px;
+  }
+  body.app .stats-panel {
+    padding: 4px 14px;
+  }
+}
+
+/* على الموبايل: الليجند جوه حدود الخريطة وبعيد عن التاب بار */
+@media (max-width: 900px) {
+  body.app .map-legend {
+    padding: 9px 10px;
+    font-size: 11.5px;
+    gap: 12px;
+  }
+}
+
+/* ============================ لوحة الإدارة: توحيد الهوية ============================ */
+
+body.app.admin-body .gate-card {
+  border-radius: var(--r);
+  border-color: var(--line);
+  box-shadow: none;
+  padding: 30px 26px;
+}
+
+body.app.admin-body .gate-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  font-size: 22px;
+  line-height: 1;
+}
+
+body.app.admin-body .gate-card .text-link,
+body.app.admin-body .text-link {
+  color: var(--accent);
+}
+
+body.app.admin-body .admin-stat,
+body.app.admin-body .admin-content-card,
+body.app.admin-body .admin-modal {
+  border-radius: var(--r);
+}
+
+body.app.admin-body .admin-stat-icon {
+  border-radius: var(--r-sm);
+}
+
+/* مؤشر الزائر في تبويب الحساب */
+body.app .tab-item.is-guest {
+  color: var(--amber);
+}
+
+body.app .tab-item.is-guest #accountLabel::after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-inline-start: 4px;
+  border-radius: 50%;
+  background: var(--amber);
+  vertical-align: middle;
+}
+
+/* منع أي تمرير أفقي على الشاشات الضيقة */
+html,
+body.app {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* =====================================================================
+   نظام التصميم: توكنز مسافات ومقاسات خطوط وحدود موحّدة
+   ===================================================================== */
+body.app {
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --fs-1: 11.5px; /* ليبلات صغيرة */
+  --fs-2: 13px;   /* نص ثانوي */
+  --fs-3: 15px;   /* نص أساسي */
+  --fs-4: 20px;   /* عنوان بطاقة */
+  --fs-5: 28px;   /* عنوان قسم */
+  --bw: 1px;      /* سماكة الحدود */
+}
+
+/* المسافات الموحّدة */
+body.app .section {
+  padding: var(--s-6) 0;
+}
+body.app .section-heading {
+  margin-bottom: var(--s-5);
+}
+body.app .pulse-inner {
+  padding: var(--s-5) 0;
+}
+body.app .report-content {
+  padding: var(--s-4);
+  gap: var(--s-2);
+}
+body.app .map-sidebar {
+  padding: var(--s-4);
+  gap: var(--s-3);
+}
+body.app .modal-card {
+  padding: var(--s-5);
+}
+body.app .field-label {
+  margin: var(--s-4) 0 var(--s-2);
+  font-size: var(--fs-2);
+}
+
+/* سلّم الخطوط */
+body.app .section-heading h2 {
+  font-size: var(--fs-5);
+}
+body.app .report-card h3 {
+  font-size: var(--fs-3);
+}
+body.app .report-content p {
+  font-size: var(--fs-2);
+}
+body.app .pulse-cell strong {
+  font-size: var(--fs-5);
+}
+body.app .pulse-cell small,
+body.app .report-foot,
+body.app .tag,
+body.app .status-tag {
+  font-size: var(--fs-1);
+}
+
+/* ============================ إحساس native ============================ */
+
+/* ripple على كل عنصر قابل للضغط */
+body.app .ripple-host {
+  position: relative;
+  overflow: hidden;
+}
+
+body.app .ripple-ink {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.22;
+  transform: scale(0);
+  pointer-events: none;
+  animation: noqta-ripple 0.55s cubic-bezier(0.2, 0.6, 0.3, 1) forwards;
+}
+
+@keyframes noqta-ripple {
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* انتقالات ناعمة للصفحات */
+@view-transition {
+  navigation: auto;
+}
+
+body.app main {
+  animation: noqta-page-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes noqta-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* المودال بيبقى bottom sheet على الموبايل */
+@media (max-width: 900px) {
+  body.app .modal-card {
+    border-radius: 18px 18px 0 0;
+    padding: 10px var(--s-4) calc(var(--s-5) + env(safe-area-inset-bottom, 0px));
+    animation: noqta-sheet-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  body.app .modal-card::before {
+    content: "";
+    display: block;
+    width: 38px;
+    height: 4px;
+    margin: 0 auto var(--s-4);
+    border-radius: 2px;
+    background: var(--line);
+  }
+
+  body.app .modal-close {
+    top: var(--s-3);
+  }
+
+  body.app .map-cta {
+    display: none;
+  }
+}
+
+@keyframes noqta-sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+/* ============================ سكيلتون وحالات ============================ */
+
+body.app .sk {
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--line-soft) 37%, var(--surface-2) 63%);
+  background-size: 400% 100%;
+  animation: noqta-shimmer 1.4s ease-in-out infinite;
+  border-radius: 3px;
+}
+
+@keyframes noqta-shimmer {
+  from {
+    background-position: 100% 50%;
+  }
+  to {
+    background-position: 0 50%;
+  }
+}
+
+body.app .sk-line {
+  height: 12px;
+  margin-bottom: 8px;
+}
+
+body.app .sk-line.w40 {
+  width: 40%;
+}
+body.app .sk-line.w70 {
+  width: 70%;
+}
+body.app .sk-line.w90 {
+  width: 90%;
+}
+
+body.app .skeleton-card {
+  pointer-events: none;
+}
+
+body.app .skeleton-card .report-image {
+  border-bottom: var(--bw) solid var(--line);
+}
+
+body.app .map-skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--surface-2);
+  transition: opacity 0.3s ease;
+}
+
+body.app .map-skeleton.is-done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* شريط الأوفلاين */
+body.app .offline-bar {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 200;
+  padding: 7px var(--s-4);
+  background: var(--amber);
+  color: #1a1206;
+  font-size: var(--fs-2);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* الحالات الفاضية */
+body.app .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-6) var(--s-4);
+  font-size: var(--fs-2);
+}
+
+/* شاشات أضيق من 380: مسافات أضيق في شريط النبض */
+@media (max-width: 380px) {
+  body.app .pulse-cell {
+    padding-inline: 10px;
+  }
+  body.app .pulse-cell strong {
+    font-size: 22px;
+  }
+  body.app .pulse-cell small {
+    font-size: 10.5px;
+  }
+  body.app .wrap,
+  body.app .footer-main,
+  body.app .footer-bottom {
+    width: calc(100% - 24px);
+  }
+}
+
+/* حسابي: نفس حدود ومسافات النظام */
+body.app .profile-card {
+  border-radius: var(--r);
+  border: var(--bw) solid var(--line);
+  box-shadow: none;
+  padding: var(--s-5);
+}
+
+/* ============================ حالة الزائر في «حسابي» ============================ */
+
+body.app .profile-wrap {
+  padding-bottom: calc(var(--tabbar-h) + 24px);
+}
+
+body.app .guest-state {
+  text-align: start;
+}
+
+body.app .guest-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: var(--s-3);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+
+body.app .guest-state h1 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  margin: 0 0 var(--s-2);
+}
+
+body.app .guest-state > p {
+  margin-bottom: var(--s-4);
+  font-size: var(--fs-2);
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+body.app .guest-benefits {
+  list-style: none;
+  margin: 0 0 var(--s-5);
+  padding: 0;
+  border-top: var(--bw) solid var(--line);
+}
+
+body.app .guest-benefits li {
+  padding: var(--s-3) 0;
+  border-bottom: var(--bw) solid var(--line);
+}
+
+body.app .guest-benefits b {
+  display: block;
+  font-size: var(--fs-3);
+  font-weight: 600;
+}
+
+body.app .guest-benefits span {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-2);
+  color: var(--muted);
+}
+
+body.app .guest-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+  margin-top: var(--s-4);
+  font-size: var(--fs-2);
+}
+
+body.app .guest-links a {
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+
+body.app .guest-links a:hover {
+  color: var(--text);
+}
+
+/* مدخل الإدارة في «حسابي» */
+body.app .admin-entry {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+}
+
+body.app .admin-entry h2 {
+  margin: 6px 0 4px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+}
+
+body.app .admin-entry .btn {
+  margin-top: var(--s-4);
+}
+
+/* بيانات الحساب: عدّاد البلاغات وروابط إضافية */
+body.app .profile-count {
+  margin-top: var(--s-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-2);
+  color: var(--muted);
+}
+
+body.app .profile-count b {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text);
+  margin-inline-end: 2px;
+}
+
+body.app .profile-more {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+body.app .profile-more-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  width: 100%;
+  padding: var(--s-4) var(--s-5);
+  border: 0;
+  border-bottom: var(--bw) solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-3);
+  text-align: start;
+  cursor: pointer;
+}
+
+body.app .profile-more-link:last-child {
+  border-bottom: 0;
+}
+
+body.app .profile-more-link span:last-child {
+  color: var(--muted);
+}
+
+body.app .profile-more-link.is-danger {
+  color: var(--accent);
+}
+
+/* أفاتار الحساب بلون الهوية بدل التركواز القديم */
+body.app .avatar {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface-2));
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+
+/* ============================ صفحة تعيين كلمة المرور ============================ */
+
+body.app .reset-page {
+  align-items: center;
+  padding: 26px 20px;
+}
+
+body.app .reset-page .gate-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 26px 22px 22px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.16);
+}
+
+body.app .reset-check {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(200, 70, 31, 0.12);
+  color: var(--accent);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+}

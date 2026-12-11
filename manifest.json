@@ -1,4 +1,5 @@
 {
+  "id": "/NOQTA/",
   "name": "نقطة | NOQTA",
   "short_name": "نقطة",
   "description": "منصة مجتمعية لرصد مشكلات الأحياء ومتابعتها في الدقهلية.",
@@ -7,9 +8,12 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
-  "background_color": "#0b1422",
-  "theme_color": "#0b1422",
+  "background_color": "#0a0e11",
+  "theme_color": "#0a0e11",
+  "categories": ["utilities", "social", "government"],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "assets/logo.svg",
@@ -34,6 +38,19 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "أضف بلاغ",
+      "short_name": "بلاغ",
+      "url": "./index.html?action=report",
+      "description": "افتح فورم البلاغ على طول"
+    },
+    {
+      "name": "الخريطة",
+      "short_name": "الخريطة",
+      "url": "./index.html#map-section"
     }
   ]
 }

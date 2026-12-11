@@ -1,27 +1,28 @@
 <!doctype html>
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
+  <script src="../js/theme.js?v=20261211b"></script>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101b2b">
+  <meta name="theme-color" content="#0a0e11">
   <meta name="robots" content="noindex,nofollow">
   <meta name="description" content="لوحة إدارة بلاغات نقطة: نظرة عامة، إدارة البلاغات، وتغيير حالتها.">
   <title>لوحة الإدارة | نقطة NOQTA</title>
-  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/admin.css">
+  <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css?v=20261211b"><link rel="stylesheet" href="../css/admin.css?v=20261211b"><link rel="stylesheet" href="../css/app.css?v=20261211b">
   <link rel="manifest" href="../manifest.json">
 </head>
-<body class="admin-body">
+<body class="app admin-body">
   <div class="admin-shell" id="adminShell">
-    <div class="admin-mobilebar"><a class="brand" href="../index.html" aria-label="نقطة - الموقع"><img src="../assets/logo.svg" alt="" width="42" height="42"><span>نقطة<small>NOQTA</small></span></a><button class="icon-btn" id="adminMenuBtn" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="adminSidebar">☰</button></div>
+    <div class="admin-mobilebar"><a class="brand" href="../index.html" aria-label="نقطة - الموقع"><img src="../assets/mark.svg" alt="" width="42" height="42"><span>نقطة<small>NOQTA</small></span></a><button class="icon-btn" id="adminMenuBtn" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="adminSidebar">☰</button></div>
     <div class="admin-backdrop" id="adminBackdrop"></div>
     <div class="bell-panel hidden" id="adminBellPanel" role="region" aria-label="تنبيهات الإدارة">
       <div class="bell-head"><b>بلاغات وتحديثات</b><button class="text-btn" id="adminBellMarkRead" type="button">تحديد الكل كمقروء</button></div>
       <ul class="bell-list" id="adminBellList"><li class="bell-empty">لا توجد تنبيهات جديدة.</li></ul>
     </div>
     <aside class="admin-sidebar" id="adminSidebar" aria-label="قائمة لوحة الإدارة">
-      <a class="brand" href="../index.html"><img src="../assets/logo.svg" alt="" width="42" height="42"><span>نقطة<small>NOQTA</small></span></a>
+      <a class="brand" href="../index.html"><img src="../assets/mark.svg" alt="" width="42" height="42"><span>نقطة<small>NOQTA</small></span></a>
       <div class="admin-label">مساحة العمل</div>
       <a class="side-link active" href="#overview" data-view-link="overview">▦ <span>نظرة عامة</span></a>
       <a class="side-link" href="#reports" data-view-link="reports">▤ <span>إدارة البلاغات</span><b id="pendingSideCount">0</b></a>
@@ -71,5 +72,5 @@
 
   <dialog class="admin-modal" id="detailModal"><div class="detail-card"><button class="modal-close" id="closeDetail" aria-label="إغلاق">×</button><div class="eyebrow">REPORT REVIEW</div><h2 id="detailTitle">تفاصيل البلاغ</h2><div class="detail-meta" id="detailMeta"></div><div class="reporter-card" id="detailReporter"></div><div class="detail-columns"><div class="detail-main"><p id="detailDescription"></p><div class="detail-facts" id="detailFacts"></div><div id="detailImageWrap" class="detail-image-wrap hidden"><img id="detailImage" alt="الصورة المرفقة بالبلاغ"></div><a id="detailMapLink" class="btn btn-secondary" target="_blank" rel="noopener">⌖ فتح الموقع على الخريطة</a></div><aside class="review-panel"><div class="dup-ref"><label class="field-label" for="duplicateRef">رقم البلاغ الأصلي (لو مكرر)</label><input class="field" id="duplicateRef" dir="ltr" maxlength="40" placeholder="مثال: #a1b2c3d4"></div><label class="field-label" for="moderationNote">ملاحظة المراجعة (اختياري)</label><textarea class="field textarea" id="moderationNote" maxlength="1000" placeholder="اكتب سبب القرار أو المعلومات المطلوبة…"></textarea><div class="review-actions"><button class="btn action-publish" data-status="published">✓ اعتماد ونشر</button><button class="btn action-progress" data-status="in_progress">↗ تحويل للمتابعة</button><button class="btn action-resolve" data-status="resolved">✓ تأكيد الحل</button><button class="btn action-info" data-status="needs_info">؟ طلب معلومات</button><button class="btn action-reject" data-status="rejected">× رفض البلاغ</button><button class="btn action-duplicate" data-status="duplicate">≋ تحديد كمكرر</button></div><p class="form-message" id="moderationMessage" aria-live="polite"></p></aside></div><div class="detail-history" id="detailHistory"></div></div></dialog>
   <div class="toast" id="adminToast" role="status" aria-live="polite"></div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script type="module" src="../js/admin.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script type="module" src="../js/admin.js?v=20261211b"></script>
 </body></html>
